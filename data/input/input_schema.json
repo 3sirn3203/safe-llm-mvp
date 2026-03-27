@@ -1,0 +1,265 @@
+{
+  "type": "object",
+  "required": [
+    "business_profile",
+    "work_processes",
+    "equipment_and_environment",
+    "checklist_and_observations",
+    "user_request"
+  ],
+  "properties": {
+    "business_profile": {
+      "type": "object",
+      "required": [
+        "business_name",
+        "industry",
+        "main_products",
+        "number_of_workers",
+        "work_schedule",
+        "workspace"
+      ],
+      "properties": {
+        "business_name": { "type": "string" },
+        "industry": { "type": "string" },
+        "main_products": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "number_of_workers": { "type": "integer" },
+        "work_schedule": {
+          "type": "object",
+          "required": ["shift_type", "night_work", "solo_work"],
+          "properties": {
+            "shift_type": { "type": "string" },
+            "night_work": { "type": "boolean" },
+            "solo_work": { "type": "boolean" }
+          }
+        },
+        "workspace": {
+          "type": "object",
+          "required": ["type", "size", "indoor_outdoor"],
+          "properties": {
+            "type": { "type": "string" },
+            "size": { "type": "string" },
+            "indoor_outdoor": { "type": "string" }
+          }
+        }
+      }
+    },
+    "work_processes": {
+      "type": "object",
+      "required": ["main_processes", "high_risk_tasks", "recent_incidents"],
+      "properties": {
+        "main_processes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "high_risk_tasks": {
+          "type": "object",
+          "required": [
+            "work_at_height",
+            "electrical_work",
+            "heavy_material_handling",
+            "forklift_or_vehicle",
+            "confined_space",
+            "chemical_handling"
+          ],
+          "properties": {
+            "work_at_height": { "type": "boolean" },
+            "electrical_work": { "type": "boolean" },
+            "heavy_material_handling": { "type": "boolean" },
+            "forklift_or_vehicle": { "type": "boolean" },
+            "confined_space": { "type": "boolean" },
+            "chemical_handling": { "type": "boolean" }
+          }
+        },
+        "recent_incidents": {
+          "type": "object",
+          "required": [
+            "accident_within_1year",
+            "near_miss_within_1year",
+            "near_miss_details"
+          ],
+          "properties": {
+            "accident_within_1year": { "type": "boolean" },
+            "near_miss_within_1year": { "type": "boolean" },
+            "near_miss_details": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "equipment_and_environment": {
+      "type": "object",
+      "required": [
+        "equipment",
+        "layout_summary",
+        "fire_and_electrical",
+        "ventilation_and_health",
+        "ppe_status"
+      ],
+      "properties": {
+        "equipment": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "layout_summary": {
+          "type": "object",
+          "required": [
+            "welding_zone_separated",
+            "storage_zone_separated",
+            "walkway_secured"
+          ],
+          "properties": {
+            "welding_zone_separated": { "type": "boolean" },
+            "storage_zone_separated": { "type": "boolean" },
+            "walkway_secured": { "type": "boolean" }
+          }
+        },
+        "fire_and_electrical": {
+          "type": "object",
+          "required": [
+            "fire_extinguisher_installed",
+            "fire_extinguisher_accessible",
+            "electrical_panel_blocked"
+          ],
+          "properties": {
+            "fire_extinguisher_installed": { "type": "boolean" },
+            "fire_extinguisher_accessible": { "type": "boolean" },
+            "electrical_panel_blocked": { "type": "boolean" }
+          }
+        },
+        "ventilation_and_health": {
+          "type": "object",
+          "required": [
+            "local_exhaust_ventilation",
+            "natural_ventilation_only",
+            "dust_or_fume_generation",
+            "noise_exposure_likely"
+          ],
+          "properties": {
+            "local_exhaust_ventilation": { "type": "boolean" },
+            "natural_ventilation_only": { "type": "boolean" },
+            "dust_or_fume_generation": { "type": "boolean" },
+            "noise_exposure_likely": { "type": "boolean" }
+          }
+        },
+        "ppe_status": {
+          "type": "object",
+          "required": [
+            "safety_shoes",
+            "gloves",
+            "welding_mask",
+            "eye_protection",
+            "hearing_protection",
+            "consistent_use"
+          ],
+          "properties": {
+            "safety_shoes": { "type": "boolean" },
+            "gloves": { "type": "boolean" },
+            "welding_mask": { "type": "boolean" },
+            "eye_protection": { "type": "boolean" },
+            "hearing_protection": { "type": "boolean" },
+            "consistent_use": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "checklist_and_observations": {
+      "type": "object",
+      "required": [
+        "machine_entanglement",
+        "slip_trip_fall",
+        "collision_and_contact",
+        "photo_based_observations",
+        "documents_status"
+      ],
+      "properties": {
+        "machine_entanglement": {
+          "type": "object",
+          "required": [
+            "moving_parts_exposed",
+            "guard_installed",
+            "maintenance_cleaning_performed",
+            "lockout_tagout_applied",
+            "emergency_stop_accessible"
+          ],
+          "properties": {
+            "moving_parts_exposed": { "type": "boolean" },
+            "guard_installed": { "type": "string" },
+            "maintenance_cleaning_performed": { "type": "boolean" },
+            "lockout_tagout_applied": { "type": "boolean" },
+            "emergency_stop_accessible": { "type": "boolean" }
+          }
+        },
+        "slip_trip_fall": {
+          "type": "object",
+          "required": [
+            "floor_condition",
+            "obstacles_on_walkway",
+            "lighting_condition",
+            "anti_slip_measures"
+          ],
+          "properties": {
+            "floor_condition": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "obstacles_on_walkway": { "type": "boolean" },
+            "lighting_condition": { "type": "string" },
+            "anti_slip_measures": { "type": "boolean" }
+          }
+        },
+        "collision_and_contact": {
+          "type": "object",
+          "required": [
+            "mobile_equipment",
+            "traffic_separation",
+            "blind_spots",
+            "stacking_stability",
+            "floor_marking"
+          ],
+          "properties": {
+            "mobile_equipment": { "type": "string" },
+            "traffic_separation": { "type": "string" },
+            "blind_spots": { "type": "string" },
+            "stacking_stability": { "type": "string" },
+            "floor_marking": { "type": "boolean" }
+          }
+        },
+        "photo_based_observations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "documents_status": {
+          "type": "object",
+          "required": [
+            "sop_available",
+            "risk_assessment_document_available",
+            "tbm_record_available",
+            "msds_available"
+          ],
+          "properties": {
+            "sop_available": { "type": "boolean" },
+            "risk_assessment_document_available": { "type": "boolean" },
+            "tbm_record_available": { "type": "boolean" },
+            "msds_available": { "type": "string" }
+          }
+        }
+      }
+    },
+    "user_request": {
+      "type": "object",
+      "required": ["goal", "requested_outputs"],
+      "properties": {
+        "goal": { "type": "string" },
+        "requested_outputs": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

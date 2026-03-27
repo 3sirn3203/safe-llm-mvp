@@ -1,0 +1,176 @@
+{
+  "documents": [
+    {
+      "id": "guide_001",
+      "title": "용접·용단 작업시 화재예방에 관한 기술지침",
+      "guide_code": "F-1-2023",
+      "source_type": "guideline",
+      "source_name": "한국산업안전보건공단 KOSHA Guide",
+      "published_date": "2023-08-24",
+      "summary": "용접 및 용단 작업에서 발생하는 불티, 열, 가연물 접촉 등으로 인한 화재를 예방하기 위한 작업 전·중·후 관리사항을 제시하는 기술지침이다.",
+      "key_points": [
+        "용접·용단 작업 전 주변 가연물을 제거하거나 격리한다.",
+        "불티 비산 범위를 고려하여 작업구역을 관리한다.",
+        "소화기 등 초기 진화수단은 즉시 접근 가능한 위치에 둔다.",
+        "작업 종료 후 잔불 여부를 확인한다."
+      ],
+      "why_selected": "입력 예시의 '용접 구역 주변 가연성 물품', '소화기 앞 적치물', 'CO2 용접 작업'과 직접 연결된다.",
+      "applicability_to_mvp": [
+        "immediate_actions에서 가연물 제거, 소화기 접근 확보 제안",
+        "priority_risks에서 화재 및 화상 위험 상위 배치",
+        "self_inspection_checklist에 용접 전·후 점검 항목 추가"
+      ],
+      "keywords": [
+        "용접",
+        "용단",
+        "불티",
+        "화재",
+        "가연물",
+        "소화기"
+      ]
+    },
+    {
+      "id": "guide_002",
+      "title": "용접방화포등의 성능 및 설치기준에 관한 기술지침",
+      "guide_code": "F-4-2025",
+      "source_type": "guideline",
+      "source_name": "한국산업안전보건공단 KOSHA Guide",
+      "published_date": "2025-02-03",
+      "summary": "용접 작업 시 불티와 복사열의 비산을 차단하기 위한 용접방화포 등의 성능과 설치 기준을 제시하는 기술지침이다.",
+      "key_points": [
+        "불티가 주변 자재나 가연물로 비산하지 않도록 차단조치를 검토한다.",
+        "작업 특성에 맞는 방화포 등 비산 방지 수단을 설치한다.",
+        "작업 구역과 주변 구역을 물리적으로 분리하는 조치를 고려한다."
+      ],
+      "why_selected": "소규모 금속가공 작업장에서 용접 구역과 자재 적치 구역이 명확히 분리되지 않은 현재 예시와 잘 맞는다.",
+      "applicability_to_mvp": [
+        "short_term_actions에서 용접 구역 분리 및 방화포 설치 제안",
+        "risk_assessment_draft에서 불티 비산에 의한 2차 화재 위험 평가",
+        "photo_based_observations 해석 시 용접 주변 차단조치 필요성 반영"
+      ],
+      "keywords": [
+        "용접방화포",
+        "불티 비산",
+        "차단",
+        "화재예방",
+        "구역분리"
+      ]
+    },
+    {
+      "id": "guide_003",
+      "title": "방호구조의 설계 및 설치에 관한 기술지침",
+      "guide_code": "D-65-2018",
+      "source_type": "guideline",
+      "source_name": "한국산업안전보건공단 KOSHA Guide",
+      "published_date": "2018-11-05",
+      "summary": "기계·설비의 위험점으로부터 작업자를 보호하기 위한 방호구조의 설계 및 설치 원칙을 다루는 기술지침이다.",
+      "key_points": [
+        "가동부, 회전부, 끼임 위험점에 대한 방호구조를 적절히 설치해야 한다.",
+        "방호장치는 위험점 접근을 방지할 수 있어야 한다.",
+        "방호장치의 해체, 개방, 무력화는 위험 증가 요인으로 관리해야 한다.",
+        "방호장치는 유지관리와 점검이 가능해야 한다."
+      ],
+      "why_selected": "절단기와 그라인더를 사용하는 현재 예시에서 'moving_parts_exposed', 'guard_installed', 'lockout_tagout_applied' 입력과 직접 연결된다.",
+      "applicability_to_mvp": [
+        "priority_risks에서 끼임·절단 위험 상위 배치",
+        "risk_assessment_draft에서 방호장치 미흡을 control_gaps로 반영",
+        "self_inspection_checklist에 가드 상태, 비상정지 접근성 점검 항목 추가"
+      ],
+      "keywords": [
+        "방호장치",
+        "방호구조",
+        "위험점",
+        "끼임",
+        "절단",
+        "가드"
+      ]
+    },
+    {
+      "id": "guide_004",
+      "title": "휴대형 연삭기 안전작업에 관한 기술지침",
+      "guide_code": "M-189-2015",
+      "source_type": "guideline",
+      "source_name": "한국산업안전보건공단 KOSHA Guide",
+      "published_date": "2015-12-07",
+      "summary": "휴대형 연삭기 사용 시 비산물, 파손, 접촉, 자세 불안정 등으로 인한 재해를 예방하기 위한 안전작업 지침이다.",
+      "key_points": [
+        "연삭기 사용 전 상태를 점검하고 이상 여부를 확인한다.",
+        "비산물에 대비하여 눈·얼굴 보호구를 적절히 착용한다.",
+        "작업 자세와 주변 정리정돈을 통해 접촉·걸림·넘어짐 위험을 줄인다.",
+        "작업 중 회전부 접촉 및 파손 위험을 고려한 안전수칙을 준수한다."
+      ],
+      "why_selected": "입력 예시에 '휴대용 그라인더 2대', '금속분진', '전선 정리 미흡', '보호구 착용 불균일'이 포함되어 있어 매우 직접적으로 적용된다.",
+      "applicability_to_mvp": [
+        "priority_risks에서 비래, 절단, 접촉 위험 제시",
+        "immediate_actions에서 보안경·안면보호구 착용 및 작업대 정리 제안",
+        "self_inspection_checklist에 연삭기 사용 전 점검 항목 추가"
+      ],
+      "keywords": [
+        "휴대형 연삭기",
+        "그라인더",
+        "비산물",
+        "보안경",
+        "작업점검",
+        "정리정돈"
+      ]
+    },
+    {
+      "id": "guide_005",
+      "title": "철강 및 금속 자재의 보관·취급에 관한 안전가이드",
+      "guide_code": "G-20-2011",
+      "source_type": "guideline",
+      "source_name": "한국산업안전보건공단 KOSHA Guide",
+      "published_date": "2011-12-29",
+      "summary": "철강 및 금속 자재를 보관하고 이동·취급하는 과정에서 전도, 낙하, 충돌, 협착 등의 위험을 예방하기 위한 안전가이드이다.",
+      "key_points": [
+        "금속 자재는 안정된 상태로 적치해야 하며 전도·낙하 위험을 줄여야 한다.",
+        "통로와 작업공간을 침범하지 않도록 자재를 보관해야 한다.",
+        "운반 및 취급 과정에서 충돌·협착 위험을 고려해야 한다.",
+        "자재 보관 상태와 취급 방법을 점검 항목으로 관리할 수 있다."
+      ],
+      "why_selected": "입력 예시의 '통로 한쪽 자재 적치', '적치 불안정한 구역', '수작업 운반' 문제와 가장 잘 맞는 가이드다.",
+      "applicability_to_mvp": [
+        "immediate_actions에서 통로 적치 제거 제안",
+        "short_term_actions에서 적치구역·통로 분리 및 라인 표시 제안",
+        "self_inspection_checklist에 적치 안정성 점검 항목 추가"
+      ],
+      "keywords": [
+        "철강",
+        "금속 자재",
+        "보관",
+        "적치",
+        "운반",
+        "낙하",
+        "전도"
+      ]
+    },
+    {
+      "id": "guide_006",
+      "title": "작업 전 안전점검회의(TBM) 가이드",
+      "guide_code": "TBM_GUIDE_2023",
+      "source_type": "official_guide",
+      "source_name": "고용노동부·안전보건공단 공식 배포 가이드",
+      "published_date": "2023",
+      "summary": "위험성평가 결과를 현장 실행으로 연결하기 위해 작업 직전 관리감독자와 작업자가 오늘의 작업 내용, 위험요인, 안전한 작업방법을 공유하도록 돕는 공식 가이드이다. 제조업 12개 고위험 기인물 자율점검표를 포함한다.",
+      "key_points": [
+        "작업 직전 현장 근처에서 오늘의 작업 내용과 위험요인을 공유한다.",
+        "위험성평가 결과를 작업자에게 전달하고 실천으로 연결한다.",
+        "최근 사고사례, 작업절차 변경, 신규 장비·설비 도입 내용을 함께 점검할 수 있다.",
+        "짧고 반복 가능한 일일 안전점검 루틴으로 운영할 수 있다."
+      ],
+      "why_selected": "너희 서비스가 단순 진단이 아니라 '현장 실행 지원'을 목표로 하므로, 일일 점검 루틴을 만드는 TBM 가이드는 output의 실행력을 높인다.",
+      "applicability_to_mvp": [
+        "self_inspection_checklist를 일일 TBM 형태로 재구성 가능",
+        "immediate_actions를 작업 시작 전 확인 항목으로 전환 가능",
+        "documents_status.tbm_record_available와 직접 연결"
+      ],
+      "keywords": [
+        "TBM",
+        "작업 전 안전점검회의",
+        "위험성평가 실행",
+        "일일 점검",
+        "제조업 자율점검표"
+      ]
+    }
+  ]
+}

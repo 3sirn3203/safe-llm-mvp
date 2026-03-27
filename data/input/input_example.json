@@ -1,0 +1,118 @@
+{
+  "business_profile": {
+    "business_name": "대우철공소",
+    "industry": "금속가공업",
+    "main_products": ["철제 프레임", "난간", "소형 구조물"],
+    "number_of_workers": 4,
+    "work_schedule": {
+      "shift_type": "주간 고정",
+      "night_work": false,
+      "solo_work": true
+    },
+    "workspace": {
+      "type": "소형 공장",
+      "size": "약 60평",
+      "indoor_outdoor": "실내 중심"
+    }
+  },
+  "work_processes": {
+    "main_processes": [
+      "각파이프 절단",
+      "그라인딩",
+      "CO2 용접",
+      "완성품 적치 및 수작업 운반"
+    ],
+    "high_risk_tasks": {
+      "work_at_height": false,
+      "electrical_work": false,
+      "heavy_material_handling": true,
+      "forklift_or_vehicle": false,
+      "confined_space": false,
+      "chemical_handling": false
+    },
+    "recent_incidents": {
+      "accident_within_1year": false,
+      "near_miss_within_1year": true,
+      "near_miss_details": [
+        "절단 후 자재를 옮기다가 자재 모서리에 손이 긁힘",
+        "통로에 놓인 자재 때문에 걸려 넘어질 뻔함"
+      ]
+    }
+  },
+  "equipment_and_environment": {
+    "equipment": [
+      "절단기 1대",
+      "휴대용 그라인더 2대",
+      "CO2 용접기 1대",
+      "콤프레서 1대"
+    ],
+    "layout_summary": {
+      "welding_zone_separated": false,
+      "storage_zone_separated": false,
+      "walkway_secured": false
+    },
+    "fire_and_electrical": {
+      "fire_extinguisher_installed": true,
+      "fire_extinguisher_accessible": false,
+      "electrical_panel_blocked": true
+    },
+    "ventilation_and_health": {
+      "local_exhaust_ventilation": false,
+      "natural_ventilation_only": true,
+      "dust_or_fume_generation": true,
+      "noise_exposure_likely": true
+    },
+    "ppe_status": {
+      "safety_shoes": true,
+      "gloves": true,
+      "welding_mask": true,
+      "eye_protection": true,
+      "hearing_protection": false,
+      "consistent_use": false
+    }
+  },
+  "checklist_and_observations": {
+    "machine_entanglement": {
+      "moving_parts_exposed": true,
+      "guard_installed": "부분적으로만 설치",
+      "maintenance_cleaning_performed": true,
+      "lockout_tagout_applied": false,
+      "emergency_stop_accessible": true
+    },
+    "slip_trip_fall": {
+      "floor_condition": ["금속분진", "부분적 자재 적치"],
+      "obstacles_on_walkway": true,
+      "lighting_condition": "보통",
+      "anti_slip_measures": false
+    },
+    "collision_and_contact": {
+      "mobile_equipment": "핸드카 및 수작업 운반",
+      "traffic_separation": "미분리",
+      "blind_spots": "작업물 적치 구역 주변 일부 존재",
+      "stacking_stability": "불안정한 구역 있음",
+      "floor_marking": false
+    },
+    "photo_based_observations": [
+      "통로 한쪽에 절단 자재가 적치되어 보행 폭이 좁아져 있음",
+      "용접 구역 주변에 가연성 물품이 가까이 놓여 있음",
+      "소화기 앞에 자재가 있어 즉시 접근이 어려움",
+      "그라인더 작업대 주변에 금속 분진과 전선이 정리되지 않음",
+      "작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음"
+    ],
+    "documents_status": {
+      "sop_available": false,
+      "risk_assessment_document_available": false,
+      "tbm_record_available": false,
+      "msds_available": "불명확"
+    }
+  },
+  "user_request": {
+    "goal": "우리 사업장의 최소 안전관리 체계를 만들고 싶음",
+    "requested_outputs": [
+      "주요 위험요인 우선순위",
+      "위험성평가 초안",
+      "즉시/단기/중기 개선조치",
+      "자체 점검리스트"
+    ]
+  }
+}

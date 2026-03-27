@@ -1,0 +1,172 @@
+{
+  "documents": [
+    {
+      "id": "case_001",
+      "title": "금속가공 공정 권취기(Recoiler) 협착사고",
+      "source_type": "accident_case",
+      "source_name": "한국산업안전보건공단 국내 재해사례 - 제조업",
+      "published_date": "2004-06-14",
+      "accident_date": "2003-11",
+      "industry": "금속가공 공정",
+      "hazard_type": "협착",
+      "causal_object": "권취기(Recoiler)",
+      "damage": "사망 1명",
+      "summary": "강판코일 가공공장에서 절단기(Slitter) 작업 중 절단코일 권취기(Recoiler)에 신체가 협착되어 사망한 재해이다.",
+      "why_selected": "금속가공 공정에서 회전체·가동부 주변 작업 시 발생할 수 있는 대표적인 협착 재해로, 현재 MVP 예시의 절단기·가동부 노출 위험과 직접 연결된다.",
+      "prevention_implications": [
+        "가동부 및 회전체 주변 방호장치 상태를 우선 점검해야 한다.",
+        "정비·청소·끼임 위험 작업 시 전원 차단 및 재가동 방지 절차를 확인해야 한다.",
+        "위험점 접근 가능 여부와 비상정지 접근성을 점검 항목에 포함해야 한다."
+      ],
+      "related_input_fields": [
+        "checklist_and_observations.machine_entanglement.moving_parts_exposed",
+        "checklist_and_observations.machine_entanglement.guard_installed",
+        "checklist_and_observations.machine_entanglement.lockout_tagout_applied",
+        "checklist_and_observations.machine_entanglement.emergency_stop_accessible"
+      ],
+      "keywords": [
+        "금속가공",
+        "권취기",
+        "절단기",
+        "협착",
+        "가동부",
+        "방호장치"
+      ]
+    },
+    {
+      "id": "case_002",
+      "title": "CNC선반으로 절단작업 중 강관에 맞음(24.9.)",
+      "source_type": "accident_case",
+      "source_name": "한국산업안전보건공단 국내 재해사례 - 지역별사례",
+      "published_date": "2025-03-05",
+      "accident_date": "2024-09",
+      "industry": "부산시 소재 사업장",
+      "hazard_type": "맞음",
+      "causal_object": "회전하는 배관용 강관",
+      "damage": "재해 발생",
+      "summary": "2024년 9월 부산시 소재 사업장에서 재해자가 배관용 강관을 CNC선반에 투입하여 절단작업을 하던 중, 회전하는 배관용 강관이 진동에 의해 휘어졌고 이를 손으로 잡기 위해 인접해 있던 재해자를 강관이 강타한 사례이다.",
+      "why_selected": "현재 MVP 예시의 금속 절단·가공 작업과 매우 유사하며, 회전하는 공작물 근처에서 작업자가 개입할 때 '맞음' 재해가 발생할 수 있음을 보여준다.",
+      "prevention_implications": [
+        "회전 중인 공작물에 작업자가 직접 손으로 개입하지 않도록 해야 한다.",
+        "절단·가공 작업 시 비정상 진동, 흔들림 등 이상 징후 발생 시 즉시 작업을 중지하고 점검해야 한다.",
+        "작업자 접근거리와 작업 자세를 포함한 안전작업 절차가 필요하다."
+      ],
+      "related_input_fields": [
+        "work_processes.main_processes",
+        "equipment_and_environment.equipment",
+        "checklist_and_observations.machine_entanglement.moving_parts_exposed",
+        "checklist_and_observations.photo_based_observations"
+      ],
+      "keywords": [
+        "CNC선반",
+        "절단작업",
+        "강관",
+        "맞음",
+        "회전체",
+        "금속가공"
+      ]
+    },
+    {
+      "id": "case_003",
+      "title": "용접 불티에 의한 화재",
+      "source_type": "accident_case",
+      "source_name": "한국산업안전보건공단 국내 재해사례 - 제조업",
+      "source_url": "https://oshri.kosha.or.kr/kosha/data/machine.do?articleNo=268906&mode=view",
+      "published_date": "2004-06-14",
+      "accident_date": "1993-03",
+      "industry": "화학제품 제조업",
+      "hazard_type": "화재",
+      "causal_object": "용접불티",
+      "damage": "공장 전소",
+      "summary": "1993년 3월 경남 소재 제조공장 건물 지붕에서 용접작업을 하던 중 용접 불티가 비산하여 Drain Pit 내에 체류하던 알킬벤젠 증기에 인화되면서 화재가 발생해 공장이 전소한 사례이다.",
+      "why_selected": "업종은 다르지만, 용접 불티가 주변 가연성 물질 또는 인화성 환경과 만나 화재로 이어질 수 있음을 보여주는 대표 사례로, 현재 MVP 예시의 CO2 용접·가연물 인접 배치와 직접 연결된다.",
+      "prevention_implications": [
+        "용접 작업 전 주변 가연물과 인화 위험 요소를 반드시 확인해야 한다.",
+        "불티 비산 범위를 고려한 작업구역 분리 또는 차단이 필요하다.",
+        "소화기 등 초기 대응수단은 즉시 접근 가능해야 한다.",
+        "작업 후 잔불 확인 절차가 필요하다."
+      ],
+      "related_input_fields": [
+        "work_processes.main_processes",
+        "equipment_and_environment.layout_summary.welding_zone_separated",
+        "equipment_and_environment.fire_and_electrical.fire_extinguisher_accessible",
+        "checklist_and_observations.photo_based_observations"
+      ],
+      "keywords": [
+        "용접",
+        "불티",
+        "화재",
+        "가연물",
+        "소화기",
+        "작업구역 분리"
+      ]
+    },
+    {
+      "id": "case_004",
+      "title": "코일 결속 밴드 절단작업 중 깔림",
+      "source_type": "accident_case",
+      "source_name": "한국산업안전보건공단 국내 재해사례 - 제조업",
+      "published_date": "2025-04-29",
+      "accident_date": "2024-12",
+      "industry": "울산광역시 울주군 소재 사업장",
+      "hazard_type": "깔림",
+      "causal_object": "철판 코일",
+      "damage": "재해 발생",
+      "summary": "2024년 12월 울산광역시 울주군 소재 사업장에서 천장크레인을 사용해 철판 코일 묶음을 코일 적재대 2단에 적재한 후 결속 철밴드를 절단하던 중, 코일이 재해자 방향으로 넘어져 깔린 사례이다.",
+      "why_selected": "금속 자재 적치와 결속 해체, 중량물 취급 과정에서 발생하는 '깔림' 위험을 보여주는 실제 사례로, 현재 MVP 예시의 자재 적치 불안정·수작업 운반·통로 침범 문제와 잘 맞는다.",
+      "prevention_implications": [
+        "중량 금속 자재는 안정된 상태로 적치되어야 한다.",
+        "결속 해체 전 자재 전도 가능성을 반드시 점검해야 한다.",
+        "적치 구역과 통로를 분리하고 불안정 적치를 방치하지 않아야 한다.",
+        "중량물 취급 작업은 단순 정리정돈 문제가 아니라 중대재해 위험으로 다뤄야 한다."
+      ],
+      "related_input_fields": [
+        "work_processes.high_risk_tasks.heavy_material_handling",
+        "checklist_and_observations.collision_and_contact.stacking_stability",
+        "checklist_and_observations.collision_and_contact.traffic_separation",
+        "checklist_and_observations.photo_based_observations"
+      ],
+      "keywords": [
+        "코일",
+        "금속 자재",
+        "적치",
+        "깔림",
+        "중량물",
+        "철밴드 절단"
+      ]
+    },
+    {
+      "id": "case_005",
+      "title": "지게차와 부딪힘",
+      "source_type": "accident_case",
+      "source_name": "한국산업안전보건공단 국내 재해사례 - 제조업",
+      "published_date": "2024-12-31",
+      "accident_date": "2023-04",
+      "industry": "인천광역시 소재 물류센터 피킹장",
+      "hazard_type": "부딪힘",
+      "causal_object": "지게차",
+      "damage": "사망",
+      "summary": "2023년 4월 인천광역시 소재 물류센터 피킹장에서 재해자가 박스를 들고 이동하던 중 지게차와 충돌하여 사망한 사례이다.",
+      "why_selected": "현재 예시 사업장에 지게차가 없더라도, 작업장 내 통행자와 이동장비·운반장비의 동선 분리 필요성을 보여주는 대표 사례로 쓸 수 있다.",
+      "prevention_implications": [
+        "작업자 통행 통로와 운반 동선을 분리해야 한다.",
+        "적치물로 인해 시야가 가려지거나 통로가 좁아지는 문제를 줄여야 한다.",
+        "핸드카·수작업 운반만 있는 소규모 사업장에서도 동선 충돌 위험을 별도로 점검해야 한다."
+      ],
+      "related_input_fields": [
+        "checklist_and_observations.collision_and_contact.mobile_equipment",
+        "checklist_and_observations.collision_and_contact.traffic_separation",
+        "checklist_and_observations.collision_and_contact.blind_spots",
+        "checklist_and_observations.collision_and_contact.floor_marking"
+      ],
+      "keywords": [
+        "지게차",
+        "부딪힘",
+        "동선 분리",
+        "통행통로",
+        "시야",
+        "운반"
+      ]
+    }
+  ]
+}

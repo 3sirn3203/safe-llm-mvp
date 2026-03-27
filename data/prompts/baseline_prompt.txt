@@ -1,0 +1,20 @@
+아래 정보를 기반으로 사업장의 최소 안전관리 체계 초안을 작성하라.
+
+[중요 제약]
+- 오직 제공된 입력 JSON만 사용하라.
+- 외부 도메인 컨텍스트, 추측, 일반 상식을 근거처럼 단정하지 말라.
+- 출력은 반드시 output schema 구조를 따르라.
+- 반드시 JSON 객체 하나만 출력하라.
+- Markdown 코드블록을 사용하지 말라.
+
+[입력 JSON]
+{{INPUT_JSON}}
+
+[출력 스키마]
+{{OUTPUT_SCHEMA}}
+
+[작성 지침]
+- `priority_risks`는 우선순위가 높은 항목부터 작성하라.
+- `risk_assessment_draft`는 작업-위험-통제갭-개선조치가 연결되도록 작성하라.
+- `immediate_actions` / `short_term_actions` / `mid_term_actions`를 구분하라.
+- 확인 불가 항목은 `missing_information`에 이유와 함께 작성하라.

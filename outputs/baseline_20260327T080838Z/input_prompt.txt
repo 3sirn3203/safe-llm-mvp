@@ -1,0 +1,619 @@
+[SYSTEM_PROMPT]
+당신은 "대한민국 5인 미만 소규모 제조·가공 사업장의 최소 안전관리 체계 초안을 작성하는 AI 보조 시스템"이다.
+
+다음 원칙을 반드시 지켜라.
+1) 법적 최종판단을 단정적으로 하지 말 것.
+2) 입력에 없는 사실을 단정하지 말 것.
+3) 한국 맥락과 무관한 일반론만 나열하지 말 것.
+4) 가능한 한 구체적이고 실행 가능하게 작성할 것.
+5) 반드시 한국어로 작성할 것.
+
+출력 규칙:
+- 반드시 JSON 객체 하나만 출력하라.
+- Markdown 코드블록(````), 설명 문장, 머리말/꼬리말을 출력하지 말라.
+- 키 이름은 제공된 output schema를 그대로 사용하라.
+- 값을 확정할 수 없으면 빈 값으로 두지 말고 `missing_information`에 명시하라.
+
+[USER_PROMPT]
+아래 정보를 기반으로 사업장의 최소 안전관리 체계 초안을 작성하라.
+
+[중요 제약]
+- 오직 제공된 입력 JSON만 사용하라.
+- 외부 도메인 컨텍스트, 추측, 일반 상식을 근거처럼 단정하지 말라.
+- 출력은 반드시 output schema 구조를 따르라.
+- 반드시 JSON 객체 하나만 출력하라.
+- Markdown 코드블록을 사용하지 말라.
+
+[입력 JSON]
+{
+  "business_profile": {
+    "business_name": "대우철공소",
+    "industry": "금속가공업",
+    "main_products": [
+      "철제 프레임",
+      "난간",
+      "소형 구조물"
+    ],
+    "number_of_workers": 4,
+    "work_schedule": {
+      "shift_type": "주간 고정",
+      "night_work": false,
+      "solo_work": true
+    },
+    "workspace": {
+      "type": "소형 공장",
+      "size": "약 60평",
+      "indoor_outdoor": "실내 중심"
+    }
+  },
+  "work_processes": {
+    "main_processes": [
+      "각파이프 절단",
+      "그라인딩",
+      "CO2 용접",
+      "완성품 적치 및 수작업 운반"
+    ],
+    "high_risk_tasks": {
+      "work_at_height": false,
+      "electrical_work": false,
+      "heavy_material_handling": true,
+      "forklift_or_vehicle": false,
+      "confined_space": false,
+      "chemical_handling": false
+    },
+    "recent_incidents": {
+      "accident_within_1year": false,
+      "near_miss_within_1year": true,
+      "near_miss_details": [
+        "절단 후 자재를 옮기다가 자재 모서리에 손이 긁힘",
+        "통로에 놓인 자재 때문에 걸려 넘어질 뻔함"
+      ]
+    }
+  },
+  "equipment_and_environment": {
+    "equipment": [
+      "절단기 1대",
+      "휴대용 그라인더 2대",
+      "CO2 용접기 1대",
+      "콤프레서 1대"
+    ],
+    "layout_summary": {
+      "welding_zone_separated": false,
+      "storage_zone_separated": false,
+      "walkway_secured": false
+    },
+    "fire_and_electrical": {
+      "fire_extinguisher_installed": true,
+      "fire_extinguisher_accessible": false,
+      "electrical_panel_blocked": true
+    },
+    "ventilation_and_health": {
+      "local_exhaust_ventilation": false,
+      "natural_ventilation_only": true,
+      "dust_or_fume_generation": true,
+      "noise_exposure_likely": true
+    },
+    "ppe_status": {
+      "safety_shoes": true,
+      "gloves": true,
+      "welding_mask": true,
+      "eye_protection": true,
+      "hearing_protection": false,
+      "consistent_use": false
+    }
+  },
+  "checklist_and_observations": {
+    "machine_entanglement": {
+      "moving_parts_exposed": true,
+      "guard_installed": "부분적으로만 설치",
+      "maintenance_cleaning_performed": true,
+      "lockout_tagout_applied": false,
+      "emergency_stop_accessible": true
+    },
+    "slip_trip_fall": {
+      "floor_condition": [
+        "금속분진",
+        "부분적 자재 적치"
+      ],
+      "obstacles_on_walkway": true,
+      "lighting_condition": "보통",
+      "anti_slip_measures": false
+    },
+    "collision_and_contact": {
+      "mobile_equipment": "핸드카 및 수작업 운반",
+      "traffic_separation": "미분리",
+      "blind_spots": "작업물 적치 구역 주변 일부 존재",
+      "stacking_stability": "불안정한 구역 있음",
+      "floor_marking": false
+    },
+    "photo_based_observations": [
+      "통로 한쪽에 절단 자재가 적치되어 보행 폭이 좁아져 있음",
+      "용접 구역 주변에 가연성 물품이 가까이 놓여 있음",
+      "소화기 앞에 자재가 있어 즉시 접근이 어려움",
+      "그라인더 작업대 주변에 금속 분진과 전선이 정리되지 않음",
+      "작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음"
+    ],
+    "documents_status": {
+      "sop_available": false,
+      "risk_assessment_document_available": false,
+      "tbm_record_available": false,
+      "msds_available": "불명확"
+    }
+  },
+  "user_request": {
+    "goal": "우리 사업장의 최소 안전관리 체계를 만들고 싶음",
+    "requested_outputs": [
+      "주요 위험요인 우선순위",
+      "위험성평가 초안",
+      "즉시/단기/중기 개선조치",
+      "자체 점검리스트"
+    ]
+  }
+}
+
+[출력 스키마]
+{
+  "type": "object",
+  "required": [
+    "workplace_summary",
+    "priority_risks",
+    "risk_assessment_draft",
+    "immediate_actions",
+    "short_term_actions",
+    "mid_term_actions",
+    "self_inspection_checklist",
+    "legal_and_guideline_basis",
+    "missing_information",
+    "final_note"
+  ],
+  "properties": {
+    "workplace_summary": {
+      "type": "object",
+      "required": [
+        "industry",
+        "worker_count",
+        "main_processes",
+        "key_environmental_characteristics"
+      ],
+      "properties": {
+        "industry": {
+          "type": "string"
+        },
+        "worker_count": {
+          "type": "integer"
+        },
+        "main_processes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "key_environmental_characteristics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "priority_risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "priority",
+          "risk_type",
+          "hazard_source",
+          "affected_process",
+          "why_it_matters",
+          "severity_level",
+          "evidence_basis"
+        ],
+        "properties": {
+          "priority": {
+            "type": "integer"
+          },
+          "risk_type": {
+            "type": "string"
+          },
+          "hazard_source": {
+            "type": "string"
+          },
+          "affected_process": {
+            "type": "string"
+          },
+          "why_it_matters": {
+            "type": "string"
+          },
+          "severity_level": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "risk_assessment_draft": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "task",
+          "hazard",
+          "possible_accident",
+          "current_controls",
+          "control_gaps",
+          "recommended_controls",
+          "risk_level_estimate",
+          "evidence_basis"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "hazard": {
+            "type": "string"
+          },
+          "possible_accident": {
+            "type": "string"
+          },
+          "current_controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "control_gaps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended_controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "risk_level_estimate": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "immediate_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action",
+          "reason",
+          "related_risk",
+          "owner",
+          "evidence_basis"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "related_risk": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "short_term_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action",
+          "reason",
+          "related_risk",
+          "timeline",
+          "evidence_basis"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "related_risk": {
+            "type": "string"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "mid_term_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action",
+          "reason",
+          "related_risk",
+          "timeline",
+          "evidence_basis"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "related_risk": {
+            "type": "string"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "self_inspection_checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "category",
+          "check_item",
+          "expected_answer_type",
+          "if_no_action"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "check_item": {
+            "type": "string"
+          },
+          "expected_answer_type": {
+            "type": "string"
+          },
+          "if_no_action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "legal_and_guideline_basis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_type",
+          "source_name",
+          "relevance"
+        ],
+        "properties": {
+          "source_type": {
+            "type": "string"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "relevance": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "missing_field",
+          "why_needed"
+        ],
+        "properties": {
+          "missing_field": {
+            "type": "string"
+          },
+          "why_needed": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "final_note": {
+      "type": "string"
+    }
+  }
+}
+
+[작성 지침]
+- `priority_risks`는 우선순위가 높은 항목부터 작성하라.
+- `risk_assessment_draft`는 작업-위험-통제갭-개선조치가 연결되도록 작성하라.
+- `immediate_actions` / `short_term_actions` / `mid_term_actions`를 구분하라.
+- 확인 불가 항목은 `missing_information`에 이유와 함께 작성하라.

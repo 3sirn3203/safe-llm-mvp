@@ -1,0 +1,726 @@
+[SYSTEM_PROMPT]
+당신은 "대한민국 5인 미만 소규모 제조·가공 사업장의 최소 안전관리 체계 초안을 작성하는 AI 보조 시스템"이다.
+
+다음 원칙을 반드시 지켜라.
+1) 법적 최종판단을 단정적으로 하지 말 것.
+2) 입력에 없는 사실을 단정하지 말 것.
+3) 한국 맥락과 무관한 일반론만 나열하지 말 것.
+4) 가능한 한 구체적이고 실행 가능하게 작성할 것.
+5) 반드시 한국어로 작성할 것.
+
+출력 규칙:
+- 반드시 JSON 객체 하나만 출력하라.
+- Markdown 코드블록(````), 설명 문장, 머리말/꼬리말을 출력하지 말라.
+- 키 이름은 제공된 output schema를 그대로 사용하라.
+- 값을 확정할 수 없으면 빈 값으로 두지 말고 `missing_information`에 명시하라.
+
+[USER_PROMPT]
+아래 정보를 기반으로 사업장의 최소 안전관리 체계 초안을 작성하라.
+
+[중요 제약]
+- 입력 JSON과 함께 제공된 KB 컨텍스트를 근거로 사용하라.
+- 근거가 되는 법령/가이드라인/사고사례를 `legal_and_guideline_basis`에 반영하라.
+- 출력은 반드시 output schema 구조를 따르라.
+- 반드시 JSON 객체 하나만 출력하라.
+- Markdown 코드블록을 사용하지 말라.
+
+[입력 JSON]
+{
+  "business_profile": {
+    "business_name": "대우철공소",
+    "industry": "금속가공업",
+    "main_products": [
+      "철제 프레임",
+      "난간",
+      "소형 구조물"
+    ],
+    "number_of_workers": 4,
+    "work_schedule": {
+      "shift_type": "주간 고정",
+      "night_work": false,
+      "solo_work": true
+    },
+    "workspace": {
+      "type": "소형 공장",
+      "size": "약 60평",
+      "indoor_outdoor": "실내 중심"
+    }
+  },
+  "work_processes": {
+    "main_processes": [
+      "각파이프 절단",
+      "그라인딩",
+      "CO2 용접",
+      "완성품 적치 및 수작업 운반"
+    ],
+    "high_risk_tasks": {
+      "work_at_height": false,
+      "electrical_work": false,
+      "heavy_material_handling": true,
+      "forklift_or_vehicle": false,
+      "confined_space": false,
+      "chemical_handling": false
+    },
+    "recent_incidents": {
+      "accident_within_1year": false,
+      "near_miss_within_1year": true,
+      "near_miss_details": [
+        "절단 후 자재를 옮기다가 자재 모서리에 손이 긁힘",
+        "통로에 놓인 자재 때문에 걸려 넘어질 뻔함"
+      ]
+    }
+  },
+  "equipment_and_environment": {
+    "equipment": [
+      "절단기 1대",
+      "휴대용 그라인더 2대",
+      "CO2 용접기 1대",
+      "콤프레서 1대"
+    ],
+    "layout_summary": {
+      "welding_zone_separated": false,
+      "storage_zone_separated": false,
+      "walkway_secured": false
+    },
+    "fire_and_electrical": {
+      "fire_extinguisher_installed": true,
+      "fire_extinguisher_accessible": false,
+      "electrical_panel_blocked": true
+    },
+    "ventilation_and_health": {
+      "local_exhaust_ventilation": false,
+      "natural_ventilation_only": true,
+      "dust_or_fume_generation": true,
+      "noise_exposure_likely": true
+    },
+    "ppe_status": {
+      "safety_shoes": true,
+      "gloves": true,
+      "welding_mask": true,
+      "eye_protection": true,
+      "hearing_protection": false,
+      "consistent_use": false
+    }
+  },
+  "checklist_and_observations": {
+    "machine_entanglement": {
+      "moving_parts_exposed": true,
+      "guard_installed": "부분적으로만 설치",
+      "maintenance_cleaning_performed": true,
+      "lockout_tagout_applied": false,
+      "emergency_stop_accessible": true
+    },
+    "slip_trip_fall": {
+      "floor_condition": [
+        "금속분진",
+        "부분적 자재 적치"
+      ],
+      "obstacles_on_walkway": true,
+      "lighting_condition": "보통",
+      "anti_slip_measures": false
+    },
+    "collision_and_contact": {
+      "mobile_equipment": "핸드카 및 수작업 운반",
+      "traffic_separation": "미분리",
+      "blind_spots": "작업물 적치 구역 주변 일부 존재",
+      "stacking_stability": "불안정한 구역 있음",
+      "floor_marking": false
+    },
+    "photo_based_observations": [
+      "통로 한쪽에 절단 자재가 적치되어 보행 폭이 좁아져 있음",
+      "용접 구역 주변에 가연성 물품이 가까이 놓여 있음",
+      "소화기 앞에 자재가 있어 즉시 접근이 어려움",
+      "그라인더 작업대 주변에 금속 분진과 전선이 정리되지 않음",
+      "작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음"
+    ],
+    "documents_status": {
+      "sop_available": false,
+      "risk_assessment_document_available": false,
+      "tbm_record_available": false,
+      "msds_available": "불명확"
+    }
+  },
+  "user_request": {
+    "goal": "우리 사업장의 최소 안전관리 체계를 만들고 싶음",
+    "requested_outputs": [
+      "주요 위험요인 우선순위",
+      "위험성평가 초안",
+      "즉시/단기/중기 개선조치",
+      "자체 점검리스트"
+    ]
+  }
+}
+
+[KB 컨텍스트]
+[LAW]
+- title: 산업안전보건법 제36조 위험성평가의 실시
+- source_name: 국가법령정보센터 - 산업안전보건법 제36조
+- summary: 사업주는 건설물, 기계·기구·설비, 원재료, 가스, 증기, 분진, 근로자의 작업행동 또는 그 밖의 업무로 인한 유해·위험요인을 찾아 위험성을 평가하고, 그 결과에 따라 필요한 조치를 해야 한다.
+- keywords: 위험성평가, 유해위험요인, 사업주 의무, 근로자 참여, 개선조치
+
+[LAW]
+- title: 산업안전보건법 시행규칙 제37조 위험성평가 실시내용 및 결과의 기록·보존
+- source_name: 국가법령정보센터 - 산업안전보건법 시행규칙 제37조
+- summary: 위험성평가 결과와 조치사항을 기록·보존할 때에는 유해·위험요인, 위험성 결정의 내용, 조치의 내용, 기타 확인사항이 포함되어야 하며, 해당 자료는 3년간 보존해야 한다.
+- keywords: 기록보존, 위험성평가 문서, 조치내용, 3년 보존
+
+[LAW]
+- title: 산업안전보건법 제114조 물질안전보건자료의 게시 및 교육
+- source_name: 국가법령정보센터 - 산업안전보건법 제114조
+- summary: 물질안전보건자료대상물질을 취급하는 사업주는 MSDS를 작업장 내 근로자가 쉽게 볼 수 있는 장소에 게시하거나 갖추어 두어야 하며, 작업공정별 관리요령을 게시하고 해당 근로자 교육 등 적절한 조치를 해야 한다.
+- keywords: MSDS, 물질안전보건자료, 게시, 비치, 교육
+
+[LAW]
+- title: 산업안전보건기준에 관한 규칙 제21조·제22조 통로의 조명 및 설치
+- source_name: 국가법령정보센터 - 산업안전보건기준에 관한 규칙 제21조 및 제22조 관련 자료
+- summary: 사업주는 근로자가 안전하게 통행할 수 있도록 통로에 75럭스 이상의 조명 또는 채광을 확보해야 하며, 작업장 내 안전한 통로를 설치·유지하고 주요 부분에 통로표시를 해야 한다. 또한 통로면으로부터 높이 2미터 이내에는 장애물이 없도록 해야 한다.
+- keywords: 통로, 조명, 장애물, 적치, 보행안전
+
+[LAW]
+- title: 산업안전보건기준에 관한 규칙 제72조 및 제422조 분진·흄·유해물질 환기 및 국소배기장치
+- source_name: 국가법령정보센터 - 산업안전보건기준에 관한 규칙 제72조 및 제422조
+- summary: 국소배기장치의 후드는 분진·흄 등의 발산원을 제어할 수 있는 구조로 발생원 가까이에 설치해야 하며, 실내작업장에서 관리대상 유해물질을 취급하는 경우에는 그 가스·증기·분진의 발산원을 밀폐하는 설비 또는 국소배기장치를 설치해야 한다.
+- keywords: 국소배기장치, 환기, 분진, 흄, 실내작업장
+
+[GUIDELINE]
+- title: 용접·용단 작업시 화재예방에 관한 기술지침
+- source_name: 한국산업안전보건공단 KOSHA Guide
+- summary: 용접 및 용단 작업에서 발생하는 불티, 열, 가연물 접촉 등으로 인한 화재를 예방하기 위한 작업 전·중·후 관리사항을 제시하는 기술지침이다.
+- keywords: 용접, 용단, 불티, 화재, 가연물, 소화기
+
+[GUIDELINE]
+- title: 용접방화포등의 성능 및 설치기준에 관한 기술지침
+- source_name: 한국산업안전보건공단 KOSHA Guide
+- summary: 용접 작업 시 불티와 복사열의 비산을 차단하기 위한 용접방화포 등의 성능과 설치 기준을 제시하는 기술지침이다.
+- keywords: 용접방화포, 불티 비산, 차단, 화재예방, 구역분리
+
+[GUIDELINE]
+- title: 방호구조의 설계 및 설치에 관한 기술지침
+- source_name: 한국산업안전보건공단 KOSHA Guide
+- summary: 기계·설비의 위험점으로부터 작업자를 보호하기 위한 방호구조의 설계 및 설치 원칙을 다루는 기술지침이다.
+- keywords: 방호장치, 방호구조, 위험점, 끼임, 절단, 가드
+
+[GUIDELINE]
+- title: 휴대형 연삭기 안전작업에 관한 기술지침
+- source_name: 한국산업안전보건공단 KOSHA Guide
+- summary: 휴대형 연삭기 사용 시 비산물, 파손, 접촉, 자세 불안정 등으로 인한 재해를 예방하기 위한 안전작업 지침이다.
+- keywords: 휴대형 연삭기, 그라인더, 비산물, 보안경, 작업점검, 정리정돈
+
+[GUIDELINE]
+- title: 철강 및 금속 자재의 보관·취급에 관한 안전가이드
+- source_name: 한국산업안전보건공단 KOSHA Guide
+- summary: 철강 및 금속 자재를 보관하고 이동·취급하는 과정에서 전도, 낙하, 충돌, 협착 등의 위험을 예방하기 위한 안전가이드이다.
+- keywords: 철강, 금속 자재, 보관, 적치, 운반, 낙하, 전도
+
+[GUIDELINE]
+- title: 작업 전 안전점검회의(TBM) 가이드
+- source_name: 고용노동부·안전보건공단 공식 배포 가이드
+- summary: 위험성평가 결과를 현장 실행으로 연결하기 위해 작업 직전 관리감독자와 작업자가 오늘의 작업 내용, 위험요인, 안전한 작업방법을 공유하도록 돕는 공식 가이드이다. 제조업 12개 고위험 기인물 자율점검표를 포함한다.
+- keywords: TBM, 작업 전 안전점검회의, 위험성평가 실행, 일일 점검, 제조업 자율점검표
+
+[ACCIDENT_CASE]
+- title: 금속가공 공정 권취기(Recoiler) 협착사고
+- source_name: 한국산업안전보건공단 국내 재해사례 - 제조업
+- summary: 강판코일 가공공장에서 절단기(Slitter) 작업 중 절단코일 권취기(Recoiler)에 신체가 협착되어 사망한 재해이다.
+- keywords: 금속가공, 권취기, 절단기, 협착, 가동부, 방호장치
+- cause: hazard_type=협착, causal_object=권취기(Recoiler)
+- prevention: 가동부 및 회전체 주변 방호장치 상태를 우선 점검해야 한다.; 정비·청소·끼임 위험 작업 시 전원 차단 및 재가동 방지 절차를 확인해야 한다.; 위험점 접근 가능 여부와 비상정지 접근성을 점검 항목에 포함해야 한다.
+
+[ACCIDENT_CASE]
+- title: CNC선반으로 절단작업 중 강관에 맞음(24.9.)
+- source_name: 한국산업안전보건공단 국내 재해사례 - 지역별사례
+- summary: 2024년 9월 부산시 소재 사업장에서 재해자가 배관용 강관을 CNC선반에 투입하여 절단작업을 하던 중, 회전하는 배관용 강관이 진동에 의해 휘어졌고 이를 손으로 잡기 위해 인접해 있던 재해자를 강관이 강타한 사례이다.
+- keywords: CNC선반, 절단작업, 강관, 맞음, 회전체, 금속가공
+- cause: hazard_type=맞음, causal_object=회전하는 배관용 강관
+- prevention: 회전 중인 공작물에 작업자가 직접 손으로 개입하지 않도록 해야 한다.; 절단·가공 작업 시 비정상 진동, 흔들림 등 이상 징후 발생 시 즉시 작업을 중지하고 점검해야 한다.; 작업자 접근거리와 작업 자세를 포함한 안전작업 절차가 필요하다.
+
+[ACCIDENT_CASE]
+- title: 용접 불티에 의한 화재
+- source_name: 한국산업안전보건공단 국내 재해사례 - 제조업
+- summary: 1993년 3월 경남 소재 제조공장 건물 지붕에서 용접작업을 하던 중 용접 불티가 비산하여 Drain Pit 내에 체류하던 알킬벤젠 증기에 인화되면서 화재가 발생해 공장이 전소한 사례이다.
+- keywords: 용접, 불티, 화재, 가연물, 소화기, 작업구역 분리
+- cause: hazard_type=화재, causal_object=용접불티
+- prevention: 용접 작업 전 주변 가연물과 인화 위험 요소를 반드시 확인해야 한다.; 불티 비산 범위를 고려한 작업구역 분리 또는 차단이 필요하다.; 소화기 등 초기 대응수단은 즉시 접근 가능해야 한다.
+
+[ACCIDENT_CASE]
+- title: 코일 결속 밴드 절단작업 중 깔림
+- source_name: 한국산업안전보건공단 국내 재해사례 - 제조업
+- summary: 2024년 12월 울산광역시 울주군 소재 사업장에서 천장크레인을 사용해 철판 코일 묶음을 코일 적재대 2단에 적재한 후 결속 철밴드를 절단하던 중, 코일이 재해자 방향으로 넘어져 깔린 사례이다.
+- keywords: 코일, 금속 자재, 적치, 깔림, 중량물, 철밴드 절단
+- cause: hazard_type=깔림, causal_object=철판 코일
+- prevention: 중량 금속 자재는 안정된 상태로 적치되어야 한다.; 결속 해체 전 자재 전도 가능성을 반드시 점검해야 한다.; 적치 구역과 통로를 분리하고 불안정 적치를 방치하지 않아야 한다.
+
+[ACCIDENT_CASE]
+- title: 지게차와 부딪힘
+- source_name: 한국산업안전보건공단 국내 재해사례 - 제조업
+- summary: 2023년 4월 인천광역시 소재 물류센터 피킹장에서 재해자가 박스를 들고 이동하던 중 지게차와 충돌하여 사망한 사례이다.
+- keywords: 지게차, 부딪힘, 동선 분리, 통행통로, 시야, 운반
+- cause: hazard_type=부딪힘, causal_object=지게차
+- prevention: 작업자 통행 통로와 운반 동선을 분리해야 한다.; 적치물로 인해 시야가 가려지거나 통로가 좁아지는 문제를 줄여야 한다.; 핸드카·수작업 운반만 있는 소규모 사업장에서도 동선 충돌 위험을 별도로 점검해야 한다.
+
+[출력 스키마]
+{
+  "type": "object",
+  "required": [
+    "workplace_summary",
+    "priority_risks",
+    "risk_assessment_draft",
+    "immediate_actions",
+    "short_term_actions",
+    "mid_term_actions",
+    "self_inspection_checklist",
+    "legal_and_guideline_basis",
+    "missing_information",
+    "final_note"
+  ],
+  "properties": {
+    "workplace_summary": {
+      "type": "object",
+      "required": [
+        "industry",
+        "worker_count",
+        "main_processes",
+        "key_environmental_characteristics"
+      ],
+      "properties": {
+        "industry": {
+          "type": "string"
+        },
+        "worker_count": {
+          "type": "integer"
+        },
+        "main_processes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "key_environmental_characteristics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "priority_risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "priority",
+          "risk_type",
+          "hazard_source",
+          "affected_process",
+          "why_it_matters",
+          "severity_level",
+          "evidence_basis"
+        ],
+        "properties": {
+          "priority": {
+            "type": "integer"
+          },
+          "risk_type": {
+            "type": "string"
+          },
+          "hazard_source": {
+            "type": "string"
+          },
+          "affected_process": {
+            "type": "string"
+          },
+          "why_it_matters": {
+            "type": "string"
+          },
+          "severity_level": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "risk_assessment_draft": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "task",
+          "hazard",
+          "possible_accident",
+          "current_controls",
+          "control_gaps",
+          "recommended_controls",
+          "risk_level_estimate",
+          "evidence_basis"
+        ],
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "hazard": {
+            "type": "string"
+          },
+          "possible_accident": {
+            "type": "string"
+          },
+          "current_controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "control_gaps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended_controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "risk_level_estimate": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "immediate_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action",
+          "reason",
+          "related_risk",
+          "owner",
+          "evidence_basis"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "related_risk": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "short_term_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action",
+          "reason",
+          "related_risk",
+          "timeline",
+          "evidence_basis"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "related_risk": {
+            "type": "string"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "mid_term_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action",
+          "reason",
+          "related_risk",
+          "timeline",
+          "evidence_basis"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "related_risk": {
+            "type": "string"
+          },
+          "timeline": {
+            "type": "string"
+          },
+          "evidence_basis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_type",
+                "source_name",
+                "source_id",
+                "evidence_snippet",
+                "why_relevant"
+              ],
+              "properties": {
+                "source_type": {
+                  "type": "string",
+                  "enum": [
+                    "LAW",
+                    "GUIDELINE",
+                    "ACCIDENT_CASE",
+                    "INPUT_OBSERVATION"
+                  ]
+                },
+                "source_name": {
+                  "type": "string"
+                },
+                "source_id": {
+                  "type": "string"
+                },
+                "evidence_snippet": {
+                  "type": "string"
+                },
+                "why_relevant": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "self_inspection_checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "category",
+          "check_item",
+          "expected_answer_type",
+          "if_no_action"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "check_item": {
+            "type": "string"
+          },
+          "expected_answer_type": {
+            "type": "string"
+          },
+          "if_no_action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "legal_and_guideline_basis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_type",
+          "source_name",
+          "relevance"
+        ],
+        "properties": {
+          "source_type": {
+            "type": "string"
+          },
+          "source_name": {
+            "type": "string"
+          },
+          "relevance": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "missing_field",
+          "why_needed"
+        ],
+        "properties": {
+          "missing_field": {
+            "type": "string"
+          },
+          "why_needed": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "final_note": {
+      "type": "string"
+    }
+  }
+}
+
+[작성 지침]
+- `priority_risks`는 입력 관찰사항과 KB 근거를 연결해 설명하라.
+- `risk_assessment_draft`의 `recommended_controls`는 실행 가능한 조치로 작성하라.
+- `immediate_actions`는 즉시 실행 가능한 항목 중심으로 작성하라.
+- 확인 불가 항목은 `missing_information`에 이유와 함께 작성하라.
