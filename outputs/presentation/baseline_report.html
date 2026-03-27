@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>baseline - Safety LLM Report</title>
+  <style>
+    :root {
+      --bg-0: #f4fbff;
+      --bg-1: #e8f5ff;
+      --bg-2: #dff2ef;
+      --ink: #163043;
+      --muted: #4e6b7d;
+      --glass: rgba(255, 255, 255, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --accent: #0a8ea0;
+      --shadow: 0 18px 40px rgba(15, 58, 78, 0.14);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "SUIT", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1400px 520px at -10% -10%, rgba(145, 212, 255, 0.5), transparent),
+        radial-gradient(1200px 520px at 110% 10%, rgba(157, 230, 220, 0.55), transparent),
+        linear-gradient(165deg, var(--bg-0), var(--bg-1) 55%, var(--bg-2));
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+    }
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border-radius: 18px;
+    }
+    .section {
+      padding: 18px 18px 16px;
+      overflow: hidden;
+    }
+    .hero h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(10, 142, 160, 0.15);
+      color: #076775;
+      border: 1px solid rgba(10, 142, 160, 0.25);
+      text-transform: uppercase;
+    }
+    .timestamp {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .meta-key {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+    }
+    .meta-value {
+      font-size: 12px;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+      letter-spacing: -0.01em;
+    }
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.42);
+    }
+    .kv-table th, .kv-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(22, 48, 67, 0.08);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+    .kv-table th {
+      width: 240px;
+      color: #13425f;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .item-card {
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.37);
+      margin-bottom: 10px;
+    }
+    .field {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(19, 66, 95, 0.14);
+    }
+    .field:last-child {
+      border-bottom: none;
+    }
+    .field-key {
+      font-size: 12px;
+      font-weight: 700;
+      color: #184f70;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .field-value {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .muted {
+      color: var(--muted);
+    }
+    .evidence-grid {
+      display: grid;
+      gap: 8px;
+    }
+    .evidence-card {
+      border: 1px solid rgba(22, 48, 67, 0.12);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.52);
+    }
+    .evidence-head {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .pill-type {
+      background: rgba(7, 103, 117, 0.13);
+      color: #0a5e6e;
+      border: 1px solid rgba(7, 103, 117, 0.25);
+    }
+    .pill-id {
+      background: rgba(22, 48, 67, 0.08);
+      color: #234258;
+      border: 1px solid rgba(22, 48, 67, 0.2);
+    }
+    .evidence-source {
+      font-weight: 700;
+      font-size: 13px;
+      color: #173f5a;
+      margin-bottom: 6px;
+    }
+    .evidence-snippet, .evidence-why {
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 4px;
+    }
+    .evidence-why {
+      margin-bottom: 0;
+    }
+    .json-debug summary {
+      cursor: pointer;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #0b5f74;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(246, 252, 255, 0.88);
+      border: 1px solid rgba(22, 48, 67, 0.1);
+      font-family: "JetBrains Mono", "Menlo", "Consolas", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      max-height: 420px;
+      overflow: auto;
+    }
+    .reveal {
+      animation: rise 440ms ease both;
+    }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @media (max-width: 860px) {
+      .field {
+        grid-template-columns: 1fr;
+      }
+      .kv-table th {
+        width: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="glass section hero reveal"><div class='hero-top'><span class='badge'>baseline</span><span class='timestamp'>생성 시각: 2026-03-27 17:11:15</span></div><h1>Safety LLM 실행 결과 보고서</h1><p>입력 프롬프트와 JSON 결과를 한 페이지에서 확인할 수 있도록 구성한 리포트입니다.</p></section>
+    <section class="glass section reveal"><h2>1) 사업장 요약</h2><table class="kv-table"><tr><th>industry</th><td>금속가공업</td></tr><tr><th>worker_count</th><td>4</td></tr><tr><th>main_processes</th><td><ul><li>각파이프 절단</li><li>그라인딩</li><li>CO2 용접</li><li>완성품 적치 및 수작업 운반</li></ul></td></tr><tr><th>key_environmental_characteristics</th><td><ul><li>약 60평 규모의 실내 중심 소형 공장</li><li>주간 고정 근무이나 단독 작업 발생</li><li>국소배기장치 없이 자연환기에 의존</li><li>분진 및 소음 발생 환경</li><li>작업 구역(용접, 적치, 통로) 미분리</li></ul></td></tr></table></section>
+    <section class="glass section reveal"><h2>2) 우선 위험요인</h2><article class="item-card"><div class="field"><div class='field-key'>priority</div><div class='field-value'>1</div></div><div class="field"><div class='field-key'>risk_type</div><div class='field-value'>화재 및 폭발</div></div><div class="field"><div class='field-key'>hazard_source</div><div class='field-value'>용접 불티 및 가연성 물품, 접근 불가한 소화기</div></div><div class="field"><div class='field-key'>affected_process</div><div class='field-value'>CO2 용접</div></div><div class="field"><div class='field-key'>why_it_matters</div><div class='field-value'>용접 작업 중 발생하는 불티가 인접한 가연성 물품에 튀어 대형 화재로 이어질 수 있으며, 소화기 접근이 차단되어 있어 초기 진압 실패 위험이 매우 높습니다.</div></div><div class="field"><div class='field-key'>severity_level</div><div class='field-value'>상</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>obs_fire_01</span></div><div class='evidence-source'>현장 관찰 결과</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 용접 구역 주변에 가연성 물품이 가까이 놓여 있음</div><div class='evidence-why'><strong>적용 이유:</strong> 화재 발생의 직접적인 원인이 될 수 있는 위험 상태입니다.</div></article><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>obs_fire_02</span></div><div class='evidence-source'>현장 관찰 결과</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 소화기 앞에 자재가 있어 즉시 접근이 어려움</div><div class='evidence-why'><strong>적용 이유:</strong> 화재 발생 시 초기 대응을 불가능하게 만드는 치명적인 결함입니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>priority</div><div class='field-value'>2</div></div><div class="field"><div class='field-key'>risk_type</div><div class='field-value'>넘어짐(전도) 및 충돌</div></div><div class="field"><div class='field-key'>hazard_source</div><div class='field-value'>통로에 적치된 자재 및 미확보된 보행로</div></div><div class="field"><div class='field-key'>affected_process</div><div class='field-value'>완성품 적치 및 수작업 운반, 전 공정 이동</div></div><div class="field"><div class='field-key'>why_it_matters</div><div class='field-value'>최근 아차사고가 발생한 이력이 있으며, 중량물을 수작업으로 운반하는 과정에서 걸려 넘어질 경우 근골격계 손상 및 중증 타박상을 입을 수 있습니다.</div></div><div class="field"><div class='field-key'>severity_level</div><div class='field-value'>상</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>near_miss_02</span></div><div class='evidence-source'>아차사고 이력</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 통로에 놓인 자재 때문에 걸려 넘어질 뻔함</div><div class='evidence-why'><strong>적용 이유:</strong> 실제 사고로 이어질 뻔한 명확한 징후입니다.</div></article><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>obs_walkway_01</span></div><div class='evidence-source'>현장 관찰 결과</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 통로 한쪽에 절단 자재가 적치되어 보행 폭이 좁아져 있음</div><div class='evidence-why'><strong>적용 이유:</strong> 넘어짐 사고를 유발하는 근본적인 환경적 요인입니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>priority</div><div class='field-value'>3</div></div><div class="field"><div class='field-key'>risk_type</div><div class='field-value'>베임 및 찔림</div></div><div class="field"><div class='field-key'>hazard_source</div><div class='field-value'>절단된 금속 자재의 날카로운 모서리</div></div><div class="field"><div class='field-key'>affected_process</div><div class='field-value'>각파이프 절단 후 수작업 운반</div></div><div class="field"><div class='field-key'>why_it_matters</div><div class='field-value'>최근 아차사고 이력이 있으며, 보호구 착용이 일관되지 않아 작업자의 손이나 신체가 날카로운 모서리에 직접 노출될 위험이 큽니다.</div></div><div class="field"><div class='field-key'>severity_level</div><div class='field-value'>중</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>near_miss_01</span></div><div class='evidence-source'>아차사고 이력</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 절단 후 자재를 옮기다가 자재 모서리에 손이 긁힘</div><div class='evidence-why'><strong>적용 이유:</strong> 자재 취급 중 발생하는 빈번한 위험 요인임을 보여줍니다.</div></article><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>obs_ppe_01</span></div><div class='evidence-source'>현장 관찰 결과</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음</div><div class='evidence-why'><strong>적용 이유:</strong> 보호구 미착용 시 베임 사고의 피해가 커질 수 있습니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>priority</div><div class='field-value'>4</div></div><div class="field"><div class='field-key'>risk_type</div><div class='field-value'>끼임 및 절단</div></div><div class="field"><div class='field-key'>hazard_source</div><div class='field-value'>기계류(절단기, 그라인더)의 노출된 회전부</div></div><div class="field"><div class='field-key'>affected_process</div><div class='field-value'>각파이프 절단, 그라인딩</div></div><div class="field"><div class='field-key'>why_it_matters</div><div class='field-value'>방호덮개가 부분적으로만 설치되어 있고 LOTO(잠금/표지)가 적용되지 않아, 작업 중이나 청소 시 신체 일부가 말려들어갈 위험이 있습니다.</div></div><div class="field"><div class='field-key'>severity_level</div><div class='field-value'>상</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>chk_machine_01</span></div><div class='evidence-source'>체크리스트 결과</div><div class='evidence-snippet'><strong>근거 발췌:</strong> moving_parts_exposed: true, guard_installed: 부분적으로만 설치</div><div class='evidence-why'><strong>적용 이유:</strong> 기계적 위험으로부터 작업자를 보호하는 필수 장치가 미흡합니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>priority</div><div class='field-value'>5</div></div><div class="field"><div class='field-key'>risk_type</div><div class='field-value'>직업성 질환 (소음성 난청 및 호흡기 질환)</div></div><div class="field"><div class='field-key'>hazard_source</div><div class='field-value'>금속 분진, 용접 흄, 기계 소음</div></div><div class="field"><div class='field-key'>affected_process</div><div class='field-value'>그라인딩, CO2 용접</div></div><div class="field"><div class='field-key'>why_it_matters</div><div class='field-value'>국소배기장치가 없고 청력보호구(귀마개)가 지급되지 않아, 장기 노출 시 비가역적인 건강 장해를 유발할 수 있습니다.</div></div><div class="field"><div class='field-key'>severity_level</div><div class='field-value'>중</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>env_health_01</span></div><div class='evidence-source'>환경 상태</div><div class='evidence-snippet'><strong>근거 발췌:</strong> local_exhaust_ventilation: false, hearing_protection: false</div><div class='evidence-why'><strong>적용 이유:</strong> 유해인자(분진, 소음)에 대한 공학적, 개인적 보호 조치가 모두 부재합니다.</div></article></div></div></div></article></section>
+    <section class="glass section reveal"><h2>3) 위험성평가 초안</h2><article class="item-card"><div class="field"><div class='field-key'>task</div><div class='field-value'>CO2 용접 작업</div></div><div class="field"><div class='field-key'>hazard</div><div class='field-value'>용접 불티 비산 및 주변 가연물</div></div><div class="field"><div class='field-key'>possible_accident</div><div class='field-value'>화재 발생 및 화상</div></div><div class="field"><div class='field-key'>current_controls</div><div class='field-value'><ul><li>소화기 비치</li><li>용접면 착용</li></ul></div></div><div class="field"><div class='field-key'>control_gaps</div><div class='field-value'><ul><li>용접 구역과 가연물 미분리</li><li>소화기 앞 자재 적치로 사용 불가</li></ul></div></div><div class="field"><div class='field-key'>recommended_controls</div><div class='field-value'><ul><li>용접 구역 반경 내 가연성 물질 제거 또는 불연성 덮개 씌우기</li><li>소화기 주변 1.5m 이내 장애물 제거 및 위치 표지판 부착</li></ul></div></div><div class="field"><div class='field-key'>risk_level_estimate</div><div class='field-value'>고위험</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>photo_obs_02</span></div><div class='evidence-source'>현장 사진 관찰</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 용접 구역 주변에 가연성 물품이 가까이 놓여 있음</div><div class='evidence-why'><strong>적용 이유:</strong> 화재 위험성을 직접적으로 나타냅니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>task</div><div class='field-value'>완성품 및 자재 수작업 운반</div></div><div class="field"><div class='field-key'>hazard</div><div class='field-value'>통로의 적치물 및 자재의 날카로운 모서리</div></div><div class="field"><div class='field-key'>possible_accident</div><div class='field-value'>걸려 넘어짐(전도), 모서리에 베임/긁힘</div></div><div class="field"><div class='field-key'>current_controls</div><div class='field-value'><ul><li>안전화 및 장갑 지급 (착용 불량)</li></ul></div></div><div class="field"><div class='field-key'>control_gaps</div><div class='field-value'><ul><li>통로 확보 안 됨</li><li>보호구 착용 관리 감독 부재</li><li>단독 작업 시 사고 발생 시 대처 지연</li></ul></div></div><div class="field"><div class='field-key'>recommended_controls</div><div class='field-value'><ul><li>통로 내 적치물 즉시 이동 및 통로 구획선 테이핑</li><li>작업 전 베임 방지용 장갑 착용 의무화 및 확인</li><li>중량물 운반 시 핸드카 적극 활용</li></ul></div></div><div class="field"><div class='field-key'>risk_level_estimate</div><div class='field-value'>고위험</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>near_miss_01_02</span></div><div class='evidence-source'>아차사고 이력</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 자재 모서리에 손이 긁힘, 통로 자재에 걸려 넘어질 뻔함</div><div class='evidence-why'><strong>적용 이유:</strong> 운반 작업 중 발생하는 복합적인 위험을 보여줍니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>task</div><div class='field-value'>그라인딩 작업</div></div><div class="field"><div class='field-key'>hazard</div><div class='field-value'>고속 회전체 노출, 금속 분진, 고소음</div></div><div class="field"><div class='field-key'>possible_accident</div><div class='field-value'>신체 끼임/절단, 소음성 난청, 호흡기 질환</div></div><div class="field"><div class='field-key'>current_controls</div><div class='field-value'><ul><li>보안경 착용</li><li>방호덮개 부분 설치</li></ul></div></div><div class="field"><div class='field-key'>control_gaps</div><div class='field-value'><ul><li>방호덮개 불완전</li><li>청력보호구 미지급</li><li>분진 청소 미흡 및 전선 엉킴</li></ul></div></div><div class="field"><div class='field-key'>recommended_controls</div><div class='field-value'><ul><li>그라인더 규격에 맞는 방호덮개 완전 장착</li><li>귀마개 즉시 구매 및 지급, 착용 교육</li><li>작업대 주변 분진 수시 청소 및 전선 정리</li></ul></div></div><div class="field"><div class='field-key'>risk_level_estimate</div><div class='field-value'>중위험</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>photo_obs_04</span></div><div class='evidence-source'>현장 사진 관찰</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 그라인더 작업대 주변에 금속 분진과 전선이 정리되지 않음</div><div class='evidence-why'><strong>적용 이유:</strong> 작업 환경 불량으로 인한 2차 사고(감전, 화재, 호흡기 질환) 위험을 나타냅니다.</div></article></div></div></div></article></section>
+    <section class="glass section reveal"><h2>4) 즉시 조치</h2><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>소화기 및 분전반 앞 적치물 즉시 제거</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>화재 등 비상 상황 발생 시 즉각적인 대응을 위해 필수적입니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>화재 및 폭발, 감전</div></div><div class="field"><div class='field-key'>owner</div><div class='field-value'>사업주 및 전 작업자</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>obs_fire_elec</span></div><div class='evidence-source'>현장 관찰</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 소화기 앞에 자재가 있어 즉시 접근이 어려움, electrical_panel_blocked: true</div><div class='evidence-why'><strong>적용 이유:</strong> 생명과 직결된 비상 대응 설비의 기능 상실 상태입니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>용접 구역 주변 가연성 물품 타 구역으로 이동</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>용접 불티로 인한 화재 발생 원인을 원천 차단해야 합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>화재 및 폭발</div></div><div class="field"><div class='field-key'>owner</div><div class='field-value'>용접 작업자</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>photo_obs_02</span></div><div class='evidence-source'>현장 사진 관찰</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 용접 구역 주변에 가연성 물품이 가까이 놓여 있음</div><div class='evidence-why'><strong>적용 이유:</strong> 가장 시급하게 조치해야 할 화재 발화 요인입니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>통로 확보를 위한 바닥 자재 정리</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>보행 중 걸림/넘어짐 사고를 예방하고 안전한 이동로를 확보하기 위함입니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>넘어짐(전도)</div></div><div class="field"><div class='field-key'>owner</div><div class='field-value'>전 작업자</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>near_miss_walkway</span></div><div class='evidence-source'>아차사고 및 관찰</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 통로에 놓인 자재 때문에 걸려 넘어질 뻔함</div><div class='evidence-why'><strong>적용 이유:</strong> 이미 사고 징후가 나타난 위험 요소입니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>작업 전 필수 보호구(안전화, 장갑, 보안경, 용접면) 착용 상태 상호 확인</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>일관성 없는 보호구 착용 습관을 개선하여 기본적인 신체 보호를 달성해야 합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>베임, 찔림, 화상, 비산물 맞음</div></div><div class="field"><div class='field-key'>owner</div><div class='field-value'>사업주 (작업 지시 전 확인)</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>photo_obs_05</span></div><div class='evidence-source'>현장 사진 관찰</div><div class='evidence-snippet'><strong>근거 발췌:</strong> 작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음</div><div class='evidence-why'><strong>적용 이유:</strong> 개인 보호구는 최후의 방어선이므로 철저한 관리가 필요합니다.</div></article></div></div></div></article></section>
+    <section class="glass section reveal"><h2>5) 단기 조치</h2><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>기계류(절단기, 그라인더) 방호덮개 보완 및 완전 설치</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>회전체 노출로 인한 끼임 및 절단 사고를 물리적으로 예방해야 합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>끼임 및 절단</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>1주일 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>chk_machine_guard</span></div><div class='evidence-source'>체크리스트</div><div class='evidence-snippet'><strong>근거 발췌:</strong> guard_installed: 부분적으로만 설치</div><div class='evidence-why'><strong>적용 이유:</strong> 기계 안전의 가장 기본이 되는 방호 조치 미흡 상태입니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>청력보호구(귀마개) 구매, 지급 및 착용 교육 실시</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>소음 노출이 예상되는 환경에서 소음성 난청을 예방하기 위한 필수 조치입니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>소음성 난청</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>1주일 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>ppe_hearing</span></div><div class='evidence-source'>보호구 현황</div><div class='evidence-snippet'><strong>근거 발췌:</strong> hearing_protection: false, noise_exposure_likely: true</div><div class='evidence-why'><strong>적용 이유:</strong> 유해 환경에 대한 보호구가 누락되어 있습니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>공장 바닥 구획선(통로, 자재 적치 구역, 작업 구역) 테이프 부착</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>구역을 시각적으로 분리하여 통로에 자재가 무분별하게 적치되는 것을 방지합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>넘어짐(전도) 및 충돌</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>2주일 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>layout_status</span></div><div class='evidence-source'>레이아웃 현황</div><div class='evidence-snippet'><strong>근거 발췌:</strong> walkway_secured: false, floor_marking: false</div><div class='evidence-why'><strong>적용 이유:</strong> 공간 관리 부재가 넘어짐 사고의 원인이 되고 있습니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>취급 물질(용접봉, 가스 등)에 대한 MSDS(물질안전보건자료) 확보 및 현장 비치</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>화학물질의 유해성을 인지하고 비상시 응급조치 방법을 알기 위해 필요합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>화학물질 노출 및 중독</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>2주일 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>doc_msds</span></div><div class='evidence-source'>문서 현황</div><div class='evidence-snippet'><strong>근거 발췌:</strong> msds_available: 불명확</div><div class='evidence-why'><strong>적용 이유:</strong> 화학물질 관리에 대한 기본 정보가 누락되어 있을 가능성이 높습니다.</div></article></div></div></div></article></section>
+    <section class="glass section reveal"><h2>6) 중기 조치</h2><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>이동식 국소배기장치(집진기 등) 도입 검토 및 설치</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>자연환기만으로는 용접 흄과 금속 분진을 충분히 배출할 수 없어 작업자 건강 보호를 위해 필요합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>호흡기 질환</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>1~3개월 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>ventilation_status</span></div><div class='evidence-source'>환기 현황</div><div class='evidence-snippet'><strong>근거 발췌:</strong> local_exhaust_ventilation: false, dust_or_fume_generation: true</div><div class='evidence-why'><strong>적용 이유:</strong> 근본적인 작업 환경 개선을 위한 공학적 대책이 필요합니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>단독 작업 시 비상 연락 체계(스마트폰 소지 의무화, 정기 연락 등) 구축</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>단독 작업 중 사고 발생 시 신속한 구조 요청이 가능하도록 안전망을 확보해야 합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>사고 후 방치 및 피해 악화</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>1개월 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>work_schedule_solo</span></div><div class='evidence-source'>근무 형태</div><div class='evidence-snippet'><strong>근거 발췌:</strong> solo_work: true</div><div class='evidence-why'><strong>적용 이유:</strong> 소규모 사업장의 단독 작업은 사고 시 치명적인 결과로 이어질 수 있습니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>기계류 정비/청소 시 LOTO(잠금장치 및 표지판) 절차 도입</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>정비 중 타인의 오조작으로 인한 기계 기동을 막아 중대재해를 예방합니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>끼임 및 절단</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>2개월 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>chk_loto</span></div><div class='evidence-source'>체크리스트</div><div class='evidence-snippet'><strong>근거 발췌:</strong> lockout_tagout_applied: false</div><div class='evidence-why'><strong>적용 이유:</strong> 기계 정비 시 필수적인 안전 절차가 누락되어 있습니다.</div></article></div></div></div></article><article class="item-card"><div class="field"><div class='field-key'>action</div><div class='field-value'>정기적인 TBM(작업 전 안전점검회의) 실시 및 위험성평가 문서화</div></div><div class="field"><div class='field-key'>reason</div><div class='field-value'>안전 문화를 정착시키고, 사업장 내 유해위험요인을 지속적으로 발굴 및 개선하기 위함입니다.</div></div><div class="field"><div class='field-key'>related_risk</div><div class='field-value'>안전관리 체계 부재로 인한 전반적 위험</div></div><div class="field"><div class='field-key'>timeline</div><div class='field-value'>3개월 이내</div></div><div class="field"><div class='field-key'>evidence_basis</div><div class='field-value'><div class='evidence-grid'><article class='evidence-card'><div class='evidence-head'><span class='pill pill-type'>INPUT_OBSERVATION</span><span class='pill pill-id'>doc_tbm_risk</span></div><div class='evidence-source'>문서 현황</div><div class='evidence-snippet'><strong>근거 발췌:</strong> risk_assessment_document_available: false, tbm_record_available: false</div><div class='evidence-why'><strong>적용 이유:</strong> 최소한의 안전관리 시스템이 구축되어 있지 않음을 보여줍니다.</div></article></div></div></div></article></section>
+    <section class="glass section reveal"><h2>7) 자체 점검 체크리스트</h2><article class="item-card"><div class="field"><div class='field-key'>category</div><div class='field-value'>정리정돈 및 통로</div></div><div class="field"><div class='field-key'>check_item</div><div class='field-value'>작업장 통로에 걸려 넘어질 만한 자재, 전선, 공구 등이 방치되어 있지 않은가?</div></div><div class="field"><div class='field-key'>expected_answer_type</div><div class='field-value'>예/아니오</div></div><div class="field"><div class='field-key'>if_no_action</div><div class='field-value'>즉시 통로 밖 적치 구역으로 물건을 이동시키고 전선을 정리한다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>category</div><div class='field-value'>화재 예방</div></div><div class="field"><div class='field-key'>check_item</div><div class='field-value'>소화기 앞을 가로막는 물건이 없고, 용접 작업 구역 주변(반경 11m 이내 권장)에 가연성 물질이 없는가?</div></div><div class="field"><div class='field-key'>expected_answer_type</div><div class='field-value'>예/아니오</div></div><div class="field"><div class='field-key'>if_no_action</div><div class='field-value'>소화기 앞 장애물을 치우고, 가연성 물질을 안전한 곳으로 이동시키거나 불연성 덮개로 덮는다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>category</div><div class='field-value'>기계 안전</div></div><div class="field"><div class='field-key'>check_item</div><div class='field-value'>절단기 및 그라인더의 회전부 방호덮개가 파손 없이 정상적으로 부착되어 있는가?</div></div><div class="field"><div class='field-key'>expected_answer_type</div><div class='field-value'>예/아니오</div></div><div class="field"><div class='field-key'>if_no_action</div><div class='field-value'>해당 기계의 사용을 즉시 중지하고 방호덮개를 수리 또는 장착한 후 사용한다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>category</div><div class='field-value'>개인 보호구</div></div><div class="field"><div class='field-key'>check_item</div><div class='field-value'>작업자가 해당 작업에 맞는 보호구(안전화, 장갑, 보안경, 용접면, 귀마개 등)를 모두 올바르게 착용하였는가?</div></div><div class="field"><div class='field-key'>expected_answer_type</div><div class='field-value'>예/아니오</div></div><div class="field"><div class='field-key'>if_no_action</div><div class='field-value'>작업을 시작하지 말고, 미착용 보호구를 지급 및 착용하도록 지시한다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>category</div><div class='field-value'>전기 안전</div></div><div class="field"><div class='field-key'>check_item</div><div class='field-value'>분전반(두꺼비집) 문이 닫혀 있고, 그 앞에 물건이 쌓여 있지 않아 즉시 조작이 가능한가?</div></div><div class="field"><div class='field-key'>expected_answer_type</div><div class='field-value'>예/아니오</div></div><div class="field"><div class='field-key'>if_no_action</div><div class='field-value'>분전반 앞의 물건을 치우고 접근 통로를 확보한다.</div></div></article></section>
+    <section class="glass section reveal"><h2>8) 법령/가이드라인 근거</h2><article class="item-card"><div class="field"><div class='field-key'>source_type</div><div class='field-value'>일반 안전보건 원칙</div></div><div class="field"><div class='field-key'>source_name</div><div class='field-value'>사업장 정리정돈 및 통로 확보</div></div><div class="field"><div class='field-key'>relevance</div><div class='field-value'>통로 적치물로 인한 전도 사고 예방 및 비상 대피로 확보를 위한 기본 원칙입니다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>source_type</div><div class='field-value'>일반 안전보건 원칙</div></div><div class="field"><div class='field-key'>source_name</div><div class='field-value'>화재 예방 및 소화설비 유지관리</div></div><div class="field"><div class='field-key'>relevance</div><div class='field-value'>용접 작업 시 화재 위험 방지 및 초기 소화를 위한 소화기 접근성 확보 원칙입니다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>source_type</div><div class='field-value'>일반 안전보건 원칙</div></div><div class="field"><div class='field-key'>source_name</div><div class='field-value'>기계기구 방호조치</div></div><div class="field"><div class='field-key'>relevance</div><div class='field-value'>회전기계(그라인더, 절단기) 사용 시 끼임 방지를 위한 덮개 설치 원칙입니다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>source_type</div><div class='field-value'>일반 안전보건 원칙</div></div><div class="field"><div class='field-key'>source_name</div><div class='field-value'>개인보호구 지급 및 착용</div></div><div class="field"><div class='field-key'>relevance</div><div class='field-value'>분진, 소음, 비산물 등 유해위험요인으로부터 작업자를 보호하기 위한 원칙입니다.</div></div></article></section>
+    <section class="glass section reveal"><h2>9) 추가 확인 필요 정보</h2><article class="item-card"><div class="field"><div class='field-key'>missing_field</div><div class='field-value'>MSDS(물질안전보건자료) 보유 및 관리 상태</div></div><div class="field"><div class='field-key'>why_needed</div><div class='field-value'>용접 가스, 세척제 등 화학물질 사용 여부와 그에 따른 중독/질식 위험을 정확히 평가하기 위해 필요합니다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>missing_field</div><div class='field-value'>단독 작업 시 구체적인 비상 연락 수단</div></div><div class="field"><div class='field-key'>why_needed</div><div class='field-value'>단독 작업 중 사고 발생 시 골든타임 내 구조가 가능한 체계가 있는지 확인하기 위해 필요합니다.</div></div></article><article class="item-card"><div class="field"><div class='field-key'>missing_field</div><div class='field-value'>중량물 취급 무게 및 빈도</div></div><div class="field"><div class='field-key'>why_needed</div><div class='field-value'>수작업 운반 시 근골격계 질환 발생 위험도를 평가하고 적절한 보조 설비(호이스트 등) 필요성을 판단하기 위해 필요합니다.</div></div></article></section>
+    <section class="glass section reveal"><h2>10) 최종 메모</h2><p>본 문서는 제공된 입력 정보만을 바탕으로 작성된 최소 안전관리 체계 초안입니다. 사업장의 실제 위험을 모두 포괄하지 않을 수 있으며, 법적 책임을 면제하는 근거로 사용될 수 없습니다. 안전한 작업 환경 조성을 위해 이 초안을 바탕으로 현장 작업자들과 논의하여 내용을 보완하고, 필요시 안전보건전문기관의 컨설팅을 받으실 것을 권장합니다.</p></section>
+    <section class="glass section reveal"><h2>부록 A) 최종 입력 프롬프트</h2><details class='json-debug'><summary>최종 입력 프롬프트 펼치기</summary><pre>[SYSTEM_PROMPT]
+당신은 &quot;대한민국 5인 미만 소규모 제조·가공 사업장의 최소 안전관리 체계 초안을 작성하는 AI 보조 시스템&quot;이다.
+
+다음 원칙을 반드시 지켜라.
+1) 법적 최종판단을 단정적으로 하지 말 것.
+2) 입력에 없는 사실을 단정하지 말 것.
+3) 한국 맥락과 무관한 일반론만 나열하지 말 것.
+4) 가능한 한 구체적이고 실행 가능하게 작성할 것.
+5) 반드시 한국어로 작성할 것.
+
+출력 규칙:
+- 반드시 JSON 객체 하나만 출력하라.
+- Markdown 코드블록(````), 설명 문장, 머리말/꼬리말을 출력하지 말라.
+- 키 이름은 제공된 output schema를 그대로 사용하라.
+- 값을 확정할 수 없으면 빈 값으로 두지 말고 `missing_information`에 명시하라.
+
+[USER_PROMPT]
+아래 정보를 기반으로 사업장의 최소 안전관리 체계 초안을 작성하라.
+
+[중요 제약]
+- 오직 제공된 입력 JSON만 사용하라.
+- 외부 도메인 컨텍스트, 추측, 일반 상식을 근거처럼 단정하지 말라.
+- 출력은 반드시 output schema 구조를 따르라.
+- 반드시 JSON 객체 하나만 출력하라.
+- Markdown 코드블록을 사용하지 말라.
+
+[입력 JSON]
+{
+  &quot;business_profile&quot;: {
+    &quot;business_name&quot;: &quot;대우철공소&quot;,
+    &quot;industry&quot;: &quot;금속가공업&quot;,
+    &quot;main_products&quot;: [
+      &quot;철제 프레임&quot;,
+      &quot;난간&quot;,
+      &quot;소형 구조물&quot;
+    ],
+    &quot;number_of_workers&quot;: 4,
+    &quot;work_schedule&quot;: {
+      &quot;shift_type&quot;: &quot;주간 고정&quot;,
+      &quot;night_work&quot;: false,
+      &quot;solo_work&quot;: true
+    },
+    &quot;workspace&quot;: {
+      &quot;type&quot;: &quot;소형 공장&quot;,
+      &quot;size&quot;: &quot;약 60평&quot;,
+      &quot;indoor_outdoor&quot;: &quot;실내 중심&quot;
+    }
+  },
+  &quot;work_processes&quot;: {
+    &quot;main_processes&quot;: [
+      &quot;각파이프 절단&quot;,
+      &quot;그라인딩&quot;,
+      &quot;CO2 용접&quot;,
+      &quot;완성품 적치 및 수작업 운반&quot;
+    ],
+    &quot;high_risk_tasks&quot;: {
+      &quot;work_at_height&quot;: false,
+      &quot;electrical_work&quot;: false,
+      &quot;heavy_material_handling&quot;: true,
+      &quot;forklift_or_vehicle&quot;: false,
+      &quot;confined_space&quot;: false,
+      &quot;chemical_handling&quot;: false
+    },
+    &quot;recent_incidents&quot;: {
+      &quot;accident_within_1year&quot;: false,
+      &quot;near_miss_within_1year&quot;: true,
+      &quot;near_miss_details&quot;: [
+        &quot;절단 후 자재를 옮기다가 자재 모서리에 손이 긁힘&quot;,
+        &quot;통로에 놓인 자재 때문에 걸려 넘어질 뻔함&quot;
+      ]
+    }
+  },
+  &quot;equipment_and_environment&quot;: {
+    &quot;equipment&quot;: [
+      &quot;절단기 1대&quot;,
+      &quot;휴대용 그라인더 2대&quot;,
+      &quot;CO2 용접기 1대&quot;,
+      &quot;콤프레서 1대&quot;
+    ],
+    &quot;layout_summary&quot;: {
+      &quot;welding_zone_separated&quot;: false,
+      &quot;storage_zone_separated&quot;: false,
+      &quot;walkway_secured&quot;: false
+    },
+    &quot;fire_and_electrical&quot;: {
+      &quot;fire_extinguisher_installed&quot;: true,
+      &quot;fire_extinguisher_accessible&quot;: false,
+      &quot;electrical_panel_blocked&quot;: true
+    },
+    &quot;ventilation_and_health&quot;: {
+      &quot;local_exhaust_ventilation&quot;: false,
+      &quot;natural_ventilation_only&quot;: true,
+      &quot;dust_or_fume_generation&quot;: true,
+      &quot;noise_exposure_likely&quot;: true
+    },
+    &quot;ppe_status&quot;: {
+      &quot;safety_shoes&quot;: true,
+      &quot;gloves&quot;: true,
+      &quot;welding_mask&quot;: true,
+      &quot;eye_protection&quot;: true,
+      &quot;hearing_protection&quot;: false,
+      &quot;consistent_use&quot;: false
+    }
+  },
+  &quot;checklist_and_observations&quot;: {
+    &quot;machine_entanglement&quot;: {
+      &quot;moving_parts_exposed&quot;: true,
+      &quot;guard_installed&quot;: &quot;부분적으로만 설치&quot;,
+      &quot;maintenance_cleaning_performed&quot;: true,
+      &quot;lockout_tagout_applied&quot;: false,
+      &quot;emergency_stop_accessible&quot;: true
+    },
+    &quot;slip_trip_fall&quot;: {
+      &quot;floor_condition&quot;: [
+        &quot;금속분진&quot;,
+        &quot;부분적 자재 적치&quot;
+      ],
+      &quot;obstacles_on_walkway&quot;: true,
+      &quot;lighting_condition&quot;: &quot;보통&quot;,
+      &quot;anti_slip_measures&quot;: false
+    },
+    &quot;collision_and_contact&quot;: {
+      &quot;mobile_equipment&quot;: &quot;핸드카 및 수작업 운반&quot;,
+      &quot;traffic_separation&quot;: &quot;미분리&quot;,
+      &quot;blind_spots&quot;: &quot;작업물 적치 구역 주변 일부 존재&quot;,
+      &quot;stacking_stability&quot;: &quot;불안정한 구역 있음&quot;,
+      &quot;floor_marking&quot;: false
+    },
+    &quot;photo_based_observations&quot;: [
+      &quot;통로 한쪽에 절단 자재가 적치되어 보행 폭이 좁아져 있음&quot;,
+      &quot;용접 구역 주변에 가연성 물품이 가까이 놓여 있음&quot;,
+      &quot;소화기 앞에 자재가 있어 즉시 접근이 어려움&quot;,
+      &quot;그라인더 작업대 주변에 금속 분진과 전선이 정리되지 않음&quot;,
+      &quot;작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음&quot;
+    ],
+    &quot;documents_status&quot;: {
+      &quot;sop_available&quot;: false,
+      &quot;risk_assessment_document_available&quot;: false,
+      &quot;tbm_record_available&quot;: false,
+      &quot;msds_available&quot;: &quot;불명확&quot;
+    }
+  },
+  &quot;user_request&quot;: {
+    &quot;goal&quot;: &quot;우리 사업장의 최소 안전관리 체계를 만들고 싶음&quot;,
+    &quot;requested_outputs&quot;: [
+      &quot;주요 위험요인 우선순위&quot;,
+      &quot;위험성평가 초안&quot;,
+      &quot;즉시/단기/중기 개선조치&quot;,
+      &quot;자체 점검리스트&quot;
+    ]
+  }
+}
+
+[출력 스키마]
+{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;workplace_summary&quot;,
+    &quot;priority_risks&quot;,
+    &quot;risk_assessment_draft&quot;,
+    &quot;immediate_actions&quot;,
+    &quot;short_term_actions&quot;,
+    &quot;mid_term_actions&quot;,
+    &quot;self_inspection_checklist&quot;,
+    &quot;legal_and_guideline_basis&quot;,
+    &quot;missing_information&quot;,
+    &quot;final_note&quot;
+  ],
+  &quot;properties&quot;: {
+    &quot;workplace_summary&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;required&quot;: [
+        &quot;industry&quot;,
+        &quot;worker_count&quot;,
+        &quot;main_processes&quot;,
+        &quot;key_environmental_characteristics&quot;
+      ],
+      &quot;properties&quot;: {
+        &quot;industry&quot;: {
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;worker_count&quot;: {
+          &quot;type&quot;: &quot;integer&quot;
+        },
+        &quot;main_processes&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        },
+        &quot;key_environmental_characteristics&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;priority_risks&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;priority&quot;,
+          &quot;risk_type&quot;,
+          &quot;hazard_source&quot;,
+          &quot;affected_process&quot;,
+          &quot;why_it_matters&quot;,
+          &quot;severity_level&quot;,
+          &quot;evidence_basis&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;priority&quot;: {
+            &quot;type&quot;: &quot;integer&quot;
+          },
+          &quot;risk_type&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;hazard_source&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;affected_process&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;why_it_matters&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;severity_level&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;evidence_basis&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;required&quot;: [
+                &quot;source_type&quot;,
+                &quot;source_name&quot;,
+                &quot;source_id&quot;,
+                &quot;evidence_snippet&quot;,
+                &quot;why_relevant&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;source_type&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;enum&quot;: [
+                    &quot;LAW&quot;,
+                    &quot;GUIDELINE&quot;,
+                    &quot;ACCIDENT_CASE&quot;,
+                    &quot;INPUT_OBSERVATION&quot;
+                  ]
+                },
+                &quot;source_name&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;source_id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;evidence_snippet&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;why_relevant&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    &quot;risk_assessment_draft&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;task&quot;,
+          &quot;hazard&quot;,
+          &quot;possible_accident&quot;,
+          &quot;current_controls&quot;,
+          &quot;control_gaps&quot;,
+          &quot;recommended_controls&quot;,
+          &quot;risk_level_estimate&quot;,
+          &quot;evidence_basis&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;task&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;hazard&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;possible_accident&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;current_controls&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;control_gaps&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;recommended_controls&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;risk_level_estimate&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;evidence_basis&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;required&quot;: [
+                &quot;source_type&quot;,
+                &quot;source_name&quot;,
+                &quot;source_id&quot;,
+                &quot;evidence_snippet&quot;,
+                &quot;why_relevant&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;source_type&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;enum&quot;: [
+                    &quot;LAW&quot;,
+                    &quot;GUIDELINE&quot;,
+                    &quot;ACCIDENT_CASE&quot;,
+                    &quot;INPUT_OBSERVATION&quot;
+                  ]
+                },
+                &quot;source_name&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;source_id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;evidence_snippet&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;why_relevant&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    &quot;immediate_actions&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;action&quot;,
+          &quot;reason&quot;,
+          &quot;related_risk&quot;,
+          &quot;owner&quot;,
+          &quot;evidence_basis&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;action&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;reason&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;related_risk&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;owner&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;evidence_basis&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;required&quot;: [
+                &quot;source_type&quot;,
+                &quot;source_name&quot;,
+                &quot;source_id&quot;,
+                &quot;evidence_snippet&quot;,
+                &quot;why_relevant&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;source_type&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;enum&quot;: [
+                    &quot;LAW&quot;,
+                    &quot;GUIDELINE&quot;,
+                    &quot;ACCIDENT_CASE&quot;,
+                    &quot;INPUT_OBSERVATION&quot;
+                  ]
+                },
+                &quot;source_name&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;source_id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;evidence_snippet&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;why_relevant&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    &quot;short_term_actions&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;action&quot;,
+          &quot;reason&quot;,
+          &quot;related_risk&quot;,
+          &quot;timeline&quot;,
+          &quot;evidence_basis&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;action&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;reason&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;related_risk&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;timeline&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;evidence_basis&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;required&quot;: [
+                &quot;source_type&quot;,
+                &quot;source_name&quot;,
+                &quot;source_id&quot;,
+                &quot;evidence_snippet&quot;,
+                &quot;why_relevant&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;source_type&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;enum&quot;: [
+                    &quot;LAW&quot;,
+                    &quot;GUIDELINE&quot;,
+                    &quot;ACCIDENT_CASE&quot;,
+                    &quot;INPUT_OBSERVATION&quot;
+                  ]
+                },
+                &quot;source_name&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;source_id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;evidence_snippet&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;why_relevant&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    &quot;mid_term_actions&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;action&quot;,
+          &quot;reason&quot;,
+          &quot;related_risk&quot;,
+          &quot;timeline&quot;,
+          &quot;evidence_basis&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;action&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;reason&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;related_risk&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;timeline&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;evidence_basis&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;required&quot;: [
+                &quot;source_type&quot;,
+                &quot;source_name&quot;,
+                &quot;source_id&quot;,
+                &quot;evidence_snippet&quot;,
+                &quot;why_relevant&quot;
+              ],
+              &quot;properties&quot;: {
+                &quot;source_type&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;enum&quot;: [
+                    &quot;LAW&quot;,
+                    &quot;GUIDELINE&quot;,
+                    &quot;ACCIDENT_CASE&quot;,
+                    &quot;INPUT_OBSERVATION&quot;
+                  ]
+                },
+                &quot;source_name&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;source_id&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;evidence_snippet&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                },
+                &quot;why_relevant&quot;: {
+                  &quot;type&quot;: &quot;string&quot;
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    &quot;self_inspection_checklist&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;category&quot;,
+          &quot;check_item&quot;,
+          &quot;expected_answer_type&quot;,
+          &quot;if_no_action&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;category&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;check_item&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;expected_answer_type&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;if_no_action&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;legal_and_guideline_basis&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;source_type&quot;,
+          &quot;source_name&quot;,
+          &quot;relevance&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;source_type&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;source_name&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;relevance&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;missing_information&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;required&quot;: [
+          &quot;missing_field&quot;,
+          &quot;why_needed&quot;
+        ],
+        &quot;properties&quot;: {
+          &quot;missing_field&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          },
+          &quot;why_needed&quot;: {
+            &quot;type&quot;: &quot;string&quot;
+          }
+        }
+      }
+    },
+    &quot;final_note&quot;: {
+      &quot;type&quot;: &quot;string&quot;
+    }
+  }
+}
+
+[작성 지침]
+- `priority_risks`는 우선순위가 높은 항목부터 작성하라.
+- `risk_assessment_draft`는 작업-위험-통제갭-개선조치가 연결되도록 작성하라.
+- `immediate_actions` / `short_term_actions` / `mid_term_actions`를 구분하라.
+- 확인 불가 항목은 `missing_information`에 이유와 함께 작성하라.
+</pre></details></section>
+    <section class="glass section reveal"><h2>부록 B) 원본 JSON</h2><details class='json-debug'><summary>원본 JSON 펼치기</summary><pre>{
+  &quot;workplace_summary&quot;: {
+    &quot;industry&quot;: &quot;금속가공업&quot;,
+    &quot;worker_count&quot;: 4,
+    &quot;main_processes&quot;: [
+      &quot;각파이프 절단&quot;,
+      &quot;그라인딩&quot;,
+      &quot;CO2 용접&quot;,
+      &quot;완성품 적치 및 수작업 운반&quot;
+    ],
+    &quot;key_environmental_characteristics&quot;: [
+      &quot;약 60평 규모의 실내 중심 소형 공장&quot;,
+      &quot;주간 고정 근무이나 단독 작업 발생&quot;,
+      &quot;국소배기장치 없이 자연환기에 의존&quot;,
+      &quot;분진 및 소음 발생 환경&quot;,
+      &quot;작업 구역(용접, 적치, 통로) 미분리&quot;
+    ]
+  },
+  &quot;priority_risks&quot;: [
+    {
+      &quot;priority&quot;: 1,
+      &quot;risk_type&quot;: &quot;화재 및 폭발&quot;,
+      &quot;hazard_source&quot;: &quot;용접 불티 및 가연성 물품, 접근 불가한 소화기&quot;,
+      &quot;affected_process&quot;: &quot;CO2 용접&quot;,
+      &quot;why_it_matters&quot;: &quot;용접 작업 중 발생하는 불티가 인접한 가연성 물품에 튀어 대형 화재로 이어질 수 있으며, 소화기 접근이 차단되어 있어 초기 진압 실패 위험이 매우 높습니다.&quot;,
+      &quot;severity_level&quot;: &quot;상&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 관찰 결과&quot;,
+          &quot;source_id&quot;: &quot;obs_fire_01&quot;,
+          &quot;evidence_snippet&quot;: &quot;용접 구역 주변에 가연성 물품이 가까이 놓여 있음&quot;,
+          &quot;why_relevant&quot;: &quot;화재 발생의 직접적인 원인이 될 수 있는 위험 상태입니다.&quot;
+        },
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 관찰 결과&quot;,
+          &quot;source_id&quot;: &quot;obs_fire_02&quot;,
+          &quot;evidence_snippet&quot;: &quot;소화기 앞에 자재가 있어 즉시 접근이 어려움&quot;,
+          &quot;why_relevant&quot;: &quot;화재 발생 시 초기 대응을 불가능하게 만드는 치명적인 결함입니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;priority&quot;: 2,
+      &quot;risk_type&quot;: &quot;넘어짐(전도) 및 충돌&quot;,
+      &quot;hazard_source&quot;: &quot;통로에 적치된 자재 및 미확보된 보행로&quot;,
+      &quot;affected_process&quot;: &quot;완성품 적치 및 수작업 운반, 전 공정 이동&quot;,
+      &quot;why_it_matters&quot;: &quot;최근 아차사고가 발생한 이력이 있으며, 중량물을 수작업으로 운반하는 과정에서 걸려 넘어질 경우 근골격계 손상 및 중증 타박상을 입을 수 있습니다.&quot;,
+      &quot;severity_level&quot;: &quot;상&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;아차사고 이력&quot;,
+          &quot;source_id&quot;: &quot;near_miss_02&quot;,
+          &quot;evidence_snippet&quot;: &quot;통로에 놓인 자재 때문에 걸려 넘어질 뻔함&quot;,
+          &quot;why_relevant&quot;: &quot;실제 사고로 이어질 뻔한 명확한 징후입니다.&quot;
+        },
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 관찰 결과&quot;,
+          &quot;source_id&quot;: &quot;obs_walkway_01&quot;,
+          &quot;evidence_snippet&quot;: &quot;통로 한쪽에 절단 자재가 적치되어 보행 폭이 좁아져 있음&quot;,
+          &quot;why_relevant&quot;: &quot;넘어짐 사고를 유발하는 근본적인 환경적 요인입니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;priority&quot;: 3,
+      &quot;risk_type&quot;: &quot;베임 및 찔림&quot;,
+      &quot;hazard_source&quot;: &quot;절단된 금속 자재의 날카로운 모서리&quot;,
+      &quot;affected_process&quot;: &quot;각파이프 절단 후 수작업 운반&quot;,
+      &quot;why_it_matters&quot;: &quot;최근 아차사고 이력이 있으며, 보호구 착용이 일관되지 않아 작업자의 손이나 신체가 날카로운 모서리에 직접 노출될 위험이 큽니다.&quot;,
+      &quot;severity_level&quot;: &quot;중&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;아차사고 이력&quot;,
+          &quot;source_id&quot;: &quot;near_miss_01&quot;,
+          &quot;evidence_snippet&quot;: &quot;절단 후 자재를 옮기다가 자재 모서리에 손이 긁힘&quot;,
+          &quot;why_relevant&quot;: &quot;자재 취급 중 발생하는 빈번한 위험 요인임을 보여줍니다.&quot;
+        },
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 관찰 결과&quot;,
+          &quot;source_id&quot;: &quot;obs_ppe_01&quot;,
+          &quot;evidence_snippet&quot;: &quot;작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음&quot;,
+          &quot;why_relevant&quot;: &quot;보호구 미착용 시 베임 사고의 피해가 커질 수 있습니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;priority&quot;: 4,
+      &quot;risk_type&quot;: &quot;끼임 및 절단&quot;,
+      &quot;hazard_source&quot;: &quot;기계류(절단기, 그라인더)의 노출된 회전부&quot;,
+      &quot;affected_process&quot;: &quot;각파이프 절단, 그라인딩&quot;,
+      &quot;why_it_matters&quot;: &quot;방호덮개가 부분적으로만 설치되어 있고 LOTO(잠금/표지)가 적용되지 않아, 작업 중이나 청소 시 신체 일부가 말려들어갈 위험이 있습니다.&quot;,
+      &quot;severity_level&quot;: &quot;상&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;체크리스트 결과&quot;,
+          &quot;source_id&quot;: &quot;chk_machine_01&quot;,
+          &quot;evidence_snippet&quot;: &quot;moving_parts_exposed: true, guard_installed: 부분적으로만 설치&quot;,
+          &quot;why_relevant&quot;: &quot;기계적 위험으로부터 작업자를 보호하는 필수 장치가 미흡합니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;priority&quot;: 5,
+      &quot;risk_type&quot;: &quot;직업성 질환 (소음성 난청 및 호흡기 질환)&quot;,
+      &quot;hazard_source&quot;: &quot;금속 분진, 용접 흄, 기계 소음&quot;,
+      &quot;affected_process&quot;: &quot;그라인딩, CO2 용접&quot;,
+      &quot;why_it_matters&quot;: &quot;국소배기장치가 없고 청력보호구(귀마개)가 지급되지 않아, 장기 노출 시 비가역적인 건강 장해를 유발할 수 있습니다.&quot;,
+      &quot;severity_level&quot;: &quot;중&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;환경 상태&quot;,
+          &quot;source_id&quot;: &quot;env_health_01&quot;,
+          &quot;evidence_snippet&quot;: &quot;local_exhaust_ventilation: false, hearing_protection: false&quot;,
+          &quot;why_relevant&quot;: &quot;유해인자(분진, 소음)에 대한 공학적, 개인적 보호 조치가 모두 부재합니다.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;risk_assessment_draft&quot;: [
+    {
+      &quot;task&quot;: &quot;CO2 용접 작업&quot;,
+      &quot;hazard&quot;: &quot;용접 불티 비산 및 주변 가연물&quot;,
+      &quot;possible_accident&quot;: &quot;화재 발생 및 화상&quot;,
+      &quot;current_controls&quot;: [
+        &quot;소화기 비치&quot;,
+        &quot;용접면 착용&quot;
+      ],
+      &quot;control_gaps&quot;: [
+        &quot;용접 구역과 가연물 미분리&quot;,
+        &quot;소화기 앞 자재 적치로 사용 불가&quot;
+      ],
+      &quot;recommended_controls&quot;: [
+        &quot;용접 구역 반경 내 가연성 물질 제거 또는 불연성 덮개 씌우기&quot;,
+        &quot;소화기 주변 1.5m 이내 장애물 제거 및 위치 표지판 부착&quot;
+      ],
+      &quot;risk_level_estimate&quot;: &quot;고위험&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 사진 관찰&quot;,
+          &quot;source_id&quot;: &quot;photo_obs_02&quot;,
+          &quot;evidence_snippet&quot;: &quot;용접 구역 주변에 가연성 물품이 가까이 놓여 있음&quot;,
+          &quot;why_relevant&quot;: &quot;화재 위험성을 직접적으로 나타냅니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;task&quot;: &quot;완성품 및 자재 수작업 운반&quot;,
+      &quot;hazard&quot;: &quot;통로의 적치물 및 자재의 날카로운 모서리&quot;,
+      &quot;possible_accident&quot;: &quot;걸려 넘어짐(전도), 모서리에 베임/긁힘&quot;,
+      &quot;current_controls&quot;: [
+        &quot;안전화 및 장갑 지급 (착용 불량)&quot;
+      ],
+      &quot;control_gaps&quot;: [
+        &quot;통로 확보 안 됨&quot;,
+        &quot;보호구 착용 관리 감독 부재&quot;,
+        &quot;단독 작업 시 사고 발생 시 대처 지연&quot;
+      ],
+      &quot;recommended_controls&quot;: [
+        &quot;통로 내 적치물 즉시 이동 및 통로 구획선 테이핑&quot;,
+        &quot;작업 전 베임 방지용 장갑 착용 의무화 및 확인&quot;,
+        &quot;중량물 운반 시 핸드카 적극 활용&quot;
+      ],
+      &quot;risk_level_estimate&quot;: &quot;고위험&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;아차사고 이력&quot;,
+          &quot;source_id&quot;: &quot;near_miss_01_02&quot;,
+          &quot;evidence_snippet&quot;: &quot;자재 모서리에 손이 긁힘, 통로 자재에 걸려 넘어질 뻔함&quot;,
+          &quot;why_relevant&quot;: &quot;운반 작업 중 발생하는 복합적인 위험을 보여줍니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;task&quot;: &quot;그라인딩 작업&quot;,
+      &quot;hazard&quot;: &quot;고속 회전체 노출, 금속 분진, 고소음&quot;,
+      &quot;possible_accident&quot;: &quot;신체 끼임/절단, 소음성 난청, 호흡기 질환&quot;,
+      &quot;current_controls&quot;: [
+        &quot;보안경 착용&quot;,
+        &quot;방호덮개 부분 설치&quot;
+      ],
+      &quot;control_gaps&quot;: [
+        &quot;방호덮개 불완전&quot;,
+        &quot;청력보호구 미지급&quot;,
+        &quot;분진 청소 미흡 및 전선 엉킴&quot;
+      ],
+      &quot;recommended_controls&quot;: [
+        &quot;그라인더 규격에 맞는 방호덮개 완전 장착&quot;,
+        &quot;귀마개 즉시 구매 및 지급, 착용 교육&quot;,
+        &quot;작업대 주변 분진 수시 청소 및 전선 정리&quot;
+      ],
+      &quot;risk_level_estimate&quot;: &quot;중위험&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 사진 관찰&quot;,
+          &quot;source_id&quot;: &quot;photo_obs_04&quot;,
+          &quot;evidence_snippet&quot;: &quot;그라인더 작업대 주변에 금속 분진과 전선이 정리되지 않음&quot;,
+          &quot;why_relevant&quot;: &quot;작업 환경 불량으로 인한 2차 사고(감전, 화재, 호흡기 질환) 위험을 나타냅니다.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;immediate_actions&quot;: [
+    {
+      &quot;action&quot;: &quot;소화기 및 분전반 앞 적치물 즉시 제거&quot;,
+      &quot;reason&quot;: &quot;화재 등 비상 상황 발생 시 즉각적인 대응을 위해 필수적입니다.&quot;,
+      &quot;related_risk&quot;: &quot;화재 및 폭발, 감전&quot;,
+      &quot;owner&quot;: &quot;사업주 및 전 작업자&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 관찰&quot;,
+          &quot;source_id&quot;: &quot;obs_fire_elec&quot;,
+          &quot;evidence_snippet&quot;: &quot;소화기 앞에 자재가 있어 즉시 접근이 어려움, electrical_panel_blocked: true&quot;,
+          &quot;why_relevant&quot;: &quot;생명과 직결된 비상 대응 설비의 기능 상실 상태입니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;용접 구역 주변 가연성 물품 타 구역으로 이동&quot;,
+      &quot;reason&quot;: &quot;용접 불티로 인한 화재 발생 원인을 원천 차단해야 합니다.&quot;,
+      &quot;related_risk&quot;: &quot;화재 및 폭발&quot;,
+      &quot;owner&quot;: &quot;용접 작업자&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 사진 관찰&quot;,
+          &quot;source_id&quot;: &quot;photo_obs_02&quot;,
+          &quot;evidence_snippet&quot;: &quot;용접 구역 주변에 가연성 물품이 가까이 놓여 있음&quot;,
+          &quot;why_relevant&quot;: &quot;가장 시급하게 조치해야 할 화재 발화 요인입니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;통로 확보를 위한 바닥 자재 정리&quot;,
+      &quot;reason&quot;: &quot;보행 중 걸림/넘어짐 사고를 예방하고 안전한 이동로를 확보하기 위함입니다.&quot;,
+      &quot;related_risk&quot;: &quot;넘어짐(전도)&quot;,
+      &quot;owner&quot;: &quot;전 작업자&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;아차사고 및 관찰&quot;,
+          &quot;source_id&quot;: &quot;near_miss_walkway&quot;,
+          &quot;evidence_snippet&quot;: &quot;통로에 놓인 자재 때문에 걸려 넘어질 뻔함&quot;,
+          &quot;why_relevant&quot;: &quot;이미 사고 징후가 나타난 위험 요소입니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;작업 전 필수 보호구(안전화, 장갑, 보안경, 용접면) 착용 상태 상호 확인&quot;,
+      &quot;reason&quot;: &quot;일관성 없는 보호구 착용 습관을 개선하여 기본적인 신체 보호를 달성해야 합니다.&quot;,
+      &quot;related_risk&quot;: &quot;베임, 찔림, 화상, 비산물 맞음&quot;,
+      &quot;owner&quot;: &quot;사업주 (작업 지시 전 확인)&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;현장 사진 관찰&quot;,
+          &quot;source_id&quot;: &quot;photo_obs_05&quot;,
+          &quot;evidence_snippet&quot;: &quot;작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음&quot;,
+          &quot;why_relevant&quot;: &quot;개인 보호구는 최후의 방어선이므로 철저한 관리가 필요합니다.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;short_term_actions&quot;: [
+    {
+      &quot;action&quot;: &quot;기계류(절단기, 그라인더) 방호덮개 보완 및 완전 설치&quot;,
+      &quot;reason&quot;: &quot;회전체 노출로 인한 끼임 및 절단 사고를 물리적으로 예방해야 합니다.&quot;,
+      &quot;related_risk&quot;: &quot;끼임 및 절단&quot;,
+      &quot;timeline&quot;: &quot;1주일 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;체크리스트&quot;,
+          &quot;source_id&quot;: &quot;chk_machine_guard&quot;,
+          &quot;evidence_snippet&quot;: &quot;guard_installed: 부분적으로만 설치&quot;,
+          &quot;why_relevant&quot;: &quot;기계 안전의 가장 기본이 되는 방호 조치 미흡 상태입니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;청력보호구(귀마개) 구매, 지급 및 착용 교육 실시&quot;,
+      &quot;reason&quot;: &quot;소음 노출이 예상되는 환경에서 소음성 난청을 예방하기 위한 필수 조치입니다.&quot;,
+      &quot;related_risk&quot;: &quot;소음성 난청&quot;,
+      &quot;timeline&quot;: &quot;1주일 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;보호구 현황&quot;,
+          &quot;source_id&quot;: &quot;ppe_hearing&quot;,
+          &quot;evidence_snippet&quot;: &quot;hearing_protection: false, noise_exposure_likely: true&quot;,
+          &quot;why_relevant&quot;: &quot;유해 환경에 대한 보호구가 누락되어 있습니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;공장 바닥 구획선(통로, 자재 적치 구역, 작업 구역) 테이프 부착&quot;,
+      &quot;reason&quot;: &quot;구역을 시각적으로 분리하여 통로에 자재가 무분별하게 적치되는 것을 방지합니다.&quot;,
+      &quot;related_risk&quot;: &quot;넘어짐(전도) 및 충돌&quot;,
+      &quot;timeline&quot;: &quot;2주일 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;레이아웃 현황&quot;,
+          &quot;source_id&quot;: &quot;layout_status&quot;,
+          &quot;evidence_snippet&quot;: &quot;walkway_secured: false, floor_marking: false&quot;,
+          &quot;why_relevant&quot;: &quot;공간 관리 부재가 넘어짐 사고의 원인이 되고 있습니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;취급 물질(용접봉, 가스 등)에 대한 MSDS(물질안전보건자료) 확보 및 현장 비치&quot;,
+      &quot;reason&quot;: &quot;화학물질의 유해성을 인지하고 비상시 응급조치 방법을 알기 위해 필요합니다.&quot;,
+      &quot;related_risk&quot;: &quot;화학물질 노출 및 중독&quot;,
+      &quot;timeline&quot;: &quot;2주일 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;문서 현황&quot;,
+          &quot;source_id&quot;: &quot;doc_msds&quot;,
+          &quot;evidence_snippet&quot;: &quot;msds_available: 불명확&quot;,
+          &quot;why_relevant&quot;: &quot;화학물질 관리에 대한 기본 정보가 누락되어 있을 가능성이 높습니다.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;mid_term_actions&quot;: [
+    {
+      &quot;action&quot;: &quot;이동식 국소배기장치(집진기 등) 도입 검토 및 설치&quot;,
+      &quot;reason&quot;: &quot;자연환기만으로는 용접 흄과 금속 분진을 충분히 배출할 수 없어 작업자 건강 보호를 위해 필요합니다.&quot;,
+      &quot;related_risk&quot;: &quot;호흡기 질환&quot;,
+      &quot;timeline&quot;: &quot;1~3개월 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;환기 현황&quot;,
+          &quot;source_id&quot;: &quot;ventilation_status&quot;,
+          &quot;evidence_snippet&quot;: &quot;local_exhaust_ventilation: false, dust_or_fume_generation: true&quot;,
+          &quot;why_relevant&quot;: &quot;근본적인 작업 환경 개선을 위한 공학적 대책이 필요합니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;단독 작업 시 비상 연락 체계(스마트폰 소지 의무화, 정기 연락 등) 구축&quot;,
+      &quot;reason&quot;: &quot;단독 작업 중 사고 발생 시 신속한 구조 요청이 가능하도록 안전망을 확보해야 합니다.&quot;,
+      &quot;related_risk&quot;: &quot;사고 후 방치 및 피해 악화&quot;,
+      &quot;timeline&quot;: &quot;1개월 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;근무 형태&quot;,
+          &quot;source_id&quot;: &quot;work_schedule_solo&quot;,
+          &quot;evidence_snippet&quot;: &quot;solo_work: true&quot;,
+          &quot;why_relevant&quot;: &quot;소규모 사업장의 단독 작업은 사고 시 치명적인 결과로 이어질 수 있습니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;기계류 정비/청소 시 LOTO(잠금장치 및 표지판) 절차 도입&quot;,
+      &quot;reason&quot;: &quot;정비 중 타인의 오조작으로 인한 기계 기동을 막아 중대재해를 예방합니다.&quot;,
+      &quot;related_risk&quot;: &quot;끼임 및 절단&quot;,
+      &quot;timeline&quot;: &quot;2개월 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;체크리스트&quot;,
+          &quot;source_id&quot;: &quot;chk_loto&quot;,
+          &quot;evidence_snippet&quot;: &quot;lockout_tagout_applied: false&quot;,
+          &quot;why_relevant&quot;: &quot;기계 정비 시 필수적인 안전 절차가 누락되어 있습니다.&quot;
+        }
+      ]
+    },
+    {
+      &quot;action&quot;: &quot;정기적인 TBM(작업 전 안전점검회의) 실시 및 위험성평가 문서화&quot;,
+      &quot;reason&quot;: &quot;안전 문화를 정착시키고, 사업장 내 유해위험요인을 지속적으로 발굴 및 개선하기 위함입니다.&quot;,
+      &quot;related_risk&quot;: &quot;안전관리 체계 부재로 인한 전반적 위험&quot;,
+      &quot;timeline&quot;: &quot;3개월 이내&quot;,
+      &quot;evidence_basis&quot;: [
+        {
+          &quot;source_type&quot;: &quot;INPUT_OBSERVATION&quot;,
+          &quot;source_name&quot;: &quot;문서 현황&quot;,
+          &quot;source_id&quot;: &quot;doc_tbm_risk&quot;,
+          &quot;evidence_snippet&quot;: &quot;risk_assessment_document_available: false, tbm_record_available: false&quot;,
+          &quot;why_relevant&quot;: &quot;최소한의 안전관리 시스템이 구축되어 있지 않음을 보여줍니다.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;self_inspection_checklist&quot;: [
+    {
+      &quot;category&quot;: &quot;정리정돈 및 통로&quot;,
+      &quot;check_item&quot;: &quot;작업장 통로에 걸려 넘어질 만한 자재, 전선, 공구 등이 방치되어 있지 않은가?&quot;,
+      &quot;expected_answer_type&quot;: &quot;예/아니오&quot;,
+      &quot;if_no_action&quot;: &quot;즉시 통로 밖 적치 구역으로 물건을 이동시키고 전선을 정리한다.&quot;
+    },
+    {
+      &quot;category&quot;: &quot;화재 예방&quot;,
+      &quot;check_item&quot;: &quot;소화기 앞을 가로막는 물건이 없고, 용접 작업 구역 주변(반경 11m 이내 권장)에 가연성 물질이 없는가?&quot;,
+      &quot;expected_answer_type&quot;: &quot;예/아니오&quot;,
+      &quot;if_no_action&quot;: &quot;소화기 앞 장애물을 치우고, 가연성 물질을 안전한 곳으로 이동시키거나 불연성 덮개로 덮는다.&quot;
+    },
+    {
+      &quot;category&quot;: &quot;기계 안전&quot;,
+      &quot;check_item&quot;: &quot;절단기 및 그라인더의 회전부 방호덮개가 파손 없이 정상적으로 부착되어 있는가?&quot;,
+      &quot;expected_answer_type&quot;: &quot;예/아니오&quot;,
+      &quot;if_no_action&quot;: &quot;해당 기계의 사용을 즉시 중지하고 방호덮개를 수리 또는 장착한 후 사용한다.&quot;
+    },
+    {
+      &quot;category&quot;: &quot;개인 보호구&quot;,
+      &quot;check_item&quot;: &quot;작업자가 해당 작업에 맞는 보호구(안전화, 장갑, 보안경, 용접면, 귀마개 등)를 모두 올바르게 착용하였는가?&quot;,
+      &quot;expected_answer_type&quot;: &quot;예/아니오&quot;,
+      &quot;if_no_action&quot;: &quot;작업을 시작하지 말고, 미착용 보호구를 지급 및 착용하도록 지시한다.&quot;
+    },
+    {
+      &quot;category&quot;: &quot;전기 안전&quot;,
+      &quot;check_item&quot;: &quot;분전반(두꺼비집) 문이 닫혀 있고, 그 앞에 물건이 쌓여 있지 않아 즉시 조작이 가능한가?&quot;,
+      &quot;expected_answer_type&quot;: &quot;예/아니오&quot;,
+      &quot;if_no_action&quot;: &quot;분전반 앞의 물건을 치우고 접근 통로를 확보한다.&quot;
+    }
+  ],
+  &quot;legal_and_guideline_basis&quot;: [
+    {
+      &quot;source_type&quot;: &quot;일반 안전보건 원칙&quot;,
+      &quot;source_name&quot;: &quot;사업장 정리정돈 및 통로 확보&quot;,
+      &quot;relevance&quot;: &quot;통로 적치물로 인한 전도 사고 예방 및 비상 대피로 확보를 위한 기본 원칙입니다.&quot;
+    },
+    {
+      &quot;source_type&quot;: &quot;일반 안전보건 원칙&quot;,
+      &quot;source_name&quot;: &quot;화재 예방 및 소화설비 유지관리&quot;,
+      &quot;relevance&quot;: &quot;용접 작업 시 화재 위험 방지 및 초기 소화를 위한 소화기 접근성 확보 원칙입니다.&quot;
+    },
+    {
+      &quot;source_type&quot;: &quot;일반 안전보건 원칙&quot;,
+      &quot;source_name&quot;: &quot;기계기구 방호조치&quot;,
+      &quot;relevance&quot;: &quot;회전기계(그라인더, 절단기) 사용 시 끼임 방지를 위한 덮개 설치 원칙입니다.&quot;
+    },
+    {
+      &quot;source_type&quot;: &quot;일반 안전보건 원칙&quot;,
+      &quot;source_name&quot;: &quot;개인보호구 지급 및 착용&quot;,
+      &quot;relevance&quot;: &quot;분진, 소음, 비산물 등 유해위험요인으로부터 작업자를 보호하기 위한 원칙입니다.&quot;
+    }
+  ],
+  &quot;missing_information&quot;: [
+    {
+      &quot;missing_field&quot;: &quot;MSDS(물질안전보건자료) 보유 및 관리 상태&quot;,
+      &quot;why_needed&quot;: &quot;용접 가스, 세척제 등 화학물질 사용 여부와 그에 따른 중독/질식 위험을 정확히 평가하기 위해 필요합니다.&quot;
+    },
+    {
+      &quot;missing_field&quot;: &quot;단독 작업 시 구체적인 비상 연락 수단&quot;,
+      &quot;why_needed&quot;: &quot;단독 작업 중 사고 발생 시 골든타임 내 구조가 가능한 체계가 있는지 확인하기 위해 필요합니다.&quot;
+    },
+    {
+      &quot;missing_field&quot;: &quot;중량물 취급 무게 및 빈도&quot;,
+      &quot;why_needed&quot;: &quot;수작업 운반 시 근골격계 질환 발생 위험도를 평가하고 적절한 보조 설비(호이스트 등) 필요성을 판단하기 위해 필요합니다.&quot;
+    }
+  ],
+  &quot;final_note&quot;: &quot;본 문서는 제공된 입력 정보만을 바탕으로 작성된 최소 안전관리 체계 초안입니다. 사업장의 실제 위험을 모두 포괄하지 않을 수 있으며, 법적 책임을 면제하는 근거로 사용될 수 없습니다. 안전한 작업 환경 조성을 위해 이 초안을 바탕으로 현장 작업자들과 논의하여 내용을 보완하고, 필요시 안전보건전문기관의 컨설팅을 받으실 것을 권장합니다.&quot;
+}</pre></details></section>
+  </main>
+</body>
+</html>

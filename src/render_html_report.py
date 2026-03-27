@@ -144,6 +144,7 @@ def _render_meta(
     raw_output_path: Path,
     input_prompt_path: Path,
 ) -> str:
+    del json_output_path, raw_output_path, input_prompt_path
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     return (
         '<section class="glass section hero reveal">'
@@ -153,11 +154,6 @@ def _render_meta(
         "</div>"
         "<h1>Safety LLM 실행 결과 보고서</h1>"
         "<p>입력 프롬프트와 JSON 결과를 한 페이지에서 확인할 수 있도록 구성한 리포트입니다.</p>"
-        "<div class='meta-grid'>"
-        f"<div><div class='meta-key'>JSON</div><div class='meta-value'>{_esc(json_output_path)}</div></div>"
-        f"<div><div class='meta-key'>RAW</div><div class='meta-value'>{_esc(raw_output_path)}</div></div>"
-        f"<div><div class='meta-key'>INPUT PROMPT</div><div class='meta-value'>{_esc(input_prompt_path)}</div></div>"
-        "</div>"
         "</section>"
     )
 
