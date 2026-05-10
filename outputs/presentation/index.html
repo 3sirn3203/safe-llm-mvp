@@ -3,175 +3,358 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Safe-LLM Judge Preview</title>
+  <title>Baseline vs RAG + DB</title>
   <style>
     :root {
-      --ink: #1b2e40;
-      --muted: #4e6b7d;
-      --accent: #0c8ea6;
-      --glass: rgba(255,255,255,0.58);
-      --glass-border: rgba(255,255,255,0.8);
-      --shadow: 0 20px 42px rgba(15,58,78,0.18);
-      --bg0: #f3faff;
-      --bg1: #e3f2ff;
-      --bg2: #dff5ef;
+      --ink: #17212b;
+      --muted: #5f6b76;
+      --line: #dbe2e8;
+      --soft: #f5f7f9;
+      --baseline: #f1f3f5;
+      --baseline-line: #dde2e7;
+      --rag: #e9f7f5;
+      --rag-line: #a8d9d4;
+      --accent: #087d83;
+      --accent-dark: #07595f;
+      --shadow: 0 10px 24px rgba(23, 33, 43, 0.07);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: "Pretendard", "SUIT", "Noto Sans KR", sans-serif;
       color: var(--ink);
-      background:
-        radial-gradient(1200px 540px at -8% -18%, rgba(134,208,255,0.58), transparent),
-        radial-gradient(950px 420px at 108% 8%, rgba(145,234,210,0.57), transparent),
-        linear-gradient(160deg, var(--bg0), var(--bg1) 58%, var(--bg2));
-      min-height: 100vh;
-      padding: 28px 16px 42px;
+      background: #fff;
+      font-family: "Pretendard", "SUIT", "Noto Sans KR", Arial, sans-serif;
     }
-    .container {
-      max-width: 1240px;
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
       margin: 0 auto;
+    }
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+    }
+    .top-inner {
       display: grid;
-      gap: 16px;
-    }
-    .glass {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px) saturate(146%);
-      -webkit-backdrop-filter: blur(16px) saturate(146%);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-    }
-    .hero {
-      padding: 20px 20px 18px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      padding: 16px 0;
     }
     h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.3rem, 2.2vw, 1.95rem);
-      letter-spacing: -0.02em;
-    }
-    .sub {
       margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.8rem);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    nav a {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fff;
+    }
+    main {
+      padding: 24px 0 56px;
+    }
+    .common-input {
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+    }
+    .common-input span {
+      display: block;
+      margin-bottom: 8px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .common-input p {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      font-weight: 650;
+    }
+    .compare-section {
+      scroll-margin-top: 92px;
+      padding: 26px 0 18px;
+      border-top: 1px solid var(--line);
+    }
+    .compare-section:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(1.18rem, 1.7vw, 1.5rem);
+      letter-spacing: 0;
+    }
+    .subsection > h3 {
+      margin: 22px 0 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 900;
+    }
+    .compare-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+      padding: 14px 0;
+      border-top: 1px solid #edf1f4;
+    }
+    .compare-row:first-of-type {
+      border-top: 0;
+    }
+    .compare-row > h3 {
+      margin: 0;
+      padding-top: 8px;
+      font-size: 1rem;
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .answer-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--baseline-line);
+      border-radius: 8px;
+      background: var(--baseline);
+      box-shadow: var(--shadow);
+    }
+    .answer-card.has-db {
+      border-color: var(--rag-line);
+      background: var(--rag);
+    }
+    .answer-card > header {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      margin-bottom: 14px;
+      padding: 6px 10px;
+      border: 1px solid var(--baseline-line);
+      border-radius: 999px;
+      color: #34424e;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 1000;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .answer-card.has-db > header {
+      border-color: var(--rag-line);
+      color: var(--accent-dark);
+      background: #d9f2ef;
+    }
+    .item-block {
+      padding-top: 12px;
+      border-top: 1px solid rgba(23, 33, 43, 0.10);
+    }
+    .item-block:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .item-block + .item-block {
+      margin-top: 14px;
+    }
+    .field {
+      margin-top: 10px;
+    }
+    .field:first-child {
+      margin-top: 0;
+    }
+    .field span {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .field p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.58;
+    }
+    .field ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .field li {
+      margin: 4px 0;
       line-height: 1.5;
     }
-    .meta {
+    .evidence {
       margin-top: 12px;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px dashed rgba(23, 33, 43, 0.18);
     }
-    .pill {
-      display: inline-block;
-      padding: 5px 10px;
+    .evidence.empty,
+    .empty-state {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 8px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 11px;
-      border: 1px solid rgba(12, 142, 166, 0.28);
-      background: rgba(12, 142, 166, 0.13);
-      color: #0a6070;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      background: #e3e8ed;
+      color: #46545f;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
     }
-    .grid {
-      display: grid;
-      gap: 14px;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .chip-law { background: #e5f0ff; color: #185191; }
+    .chip-guideline { background: #e4f6ed; color: #11613d; }
+    .chip-accident_case { background: #fff0df; color: #8f4a13; }
+    .chip-input_observation { background: #e8ecef; color: #4f5d68; }
+    .evidence-list {
+      margin: 9px 0 0;
+      padding-left: 18px;
     }
-    .card {
-      padding: 16px;
-      display: grid;
-      gap: 10px;
-      align-content: start;
+    .evidence-list li {
+      margin: 8px 0;
+      line-height: 1.45;
     }
-    .card h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
+    .evidence-list strong {
+      display: block;
+      font-size: 0.88rem;
     }
-    .card .desc {
-      margin: 0;
+    .evidence-list p {
+      margin: 3px 0 0;
+      font-size: 0.9rem;
+    }
+    .evidence-list small {
+      display: block;
+      margin-top: 3px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 0.82rem;
+      line-height: 1.45;
     }
-    .buttons {
+    .links {
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
     }
-    .btn {
-      display: inline-block;
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
       text-decoration: none;
+      font-weight: 800;
+      background: #fff;
+    }
+    .links a.primary {
       color: #fff;
-      background: linear-gradient(135deg, #0b8598, #0b6f82);
-      border: 1px solid rgba(11, 111, 130, 0.6);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+      border-color: var(--accent-dark);
+      background: var(--accent);
     }
-    .btn.sub {
-      background: rgba(255,255,255,0.56);
-      color: #1b435b;
-      border: 1px solid rgba(19,66,95,0.24);
+    @media (max-width: 980px) {
+      .top-inner,
+      .compare-row,
+      .answer-grid {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        justify-content: flex-start;
+      }
+      .compare-row > h3 {
+        padding-top: 0;
+      }
     }
-    iframe {
-      width: 100%;
-      height: 620px;
-      border: 1px solid rgba(19,66,95,0.16);
-      border-radius: 12px;
-      background: rgba(255,255,255,0.46);
-    }
-    .note {
-      padding: 14px 16px;
-      font-size: 13px;
-      color: #21435a;
-    }
-    @media (max-width: 1000px) {
-      .grid { grid-template-columns: 1fr; }
-      iframe { height: 520px; }
+    @media (max-width: 640px) {
+      .wrap {
+        width: min(100% - 24px, 1180px);
+      }
+      .top {
+        position: static;
+      }
+      nav a,
+      .links a {
+        flex: 1 1 auto;
+      }
+      main {
+        padding-top: 16px;
+      }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <section class="glass hero">
-      <span class="pill">judge preview</span>
-      <h1>Baseline vs Context-injected 결과 비교</h1>
-      <p class="sub">평가 포인트: 근거 추적성(evidence_basis), 위험-조치 인과 일관성, 실행 가능성(owner/timeline), 입력-출력 정합성.</p>
-      <div class="meta">
-        <span>generated (UTC): 2026-03-27 11:43:29 UTC</span>
-        <span>baseline run: baseline_20260327T080838Z</span>
-        <span>context run: context_injected_20260327T080505Z</span>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>Baseline vs RAG + DB 답변 비교</h1>
       </div>
+      <nav aria-label="비교 섹션">
+        <a href="#risks">위험요인</a>
+        <a href="#assessment">위험성평가</a>
+        <a href="#actions">조치</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="common-input" aria-label="공통 입력"><span>공통 입력</span><p>대우철공소 / 금속가공업 / 4명의 현장 정보와 관찰 결과를 바탕으로 우리 사업장의 최소 안전관리 체계를 만들고 싶음. 주요 공정은 각파이프 절단, 그라인딩, CO2 용접, 완성품 적치 및 수작업 운반이며, 요청 산출물은 주요 위험요인 우선순위, 위험성평가 초안, 즉시/단기/중기 개선조치, 자체 점검리스트입니다.</p></section>
+
+    
+    <section class="compare-section" id="risks">
+      <h2>우선 위험요인</h2>
+      <article class="compare-row"><h3>화재</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>위험</span><p>화재 및 폭발</p></div><div class="field"><span>위험원</span><p>용접 불티 및 가연성 물품, 접근 불가한 소화기</p></div><div class="field"><span>공정</span><p>CO2 용접</p></div><div class="field"><span>중요성</span><p>용접 작업 중 발생하는 불티가 인접한 가연성 물품에 튀어 대형 화재로 이어질 수 있으며, 소화기 접근이 차단되어 있어 초기 진압 실패 위험이 매우 높습니다.</p></div><div class="field"><span>위험 수준</span><p>상</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>현장 관찰 결과</strong><p>용접 구역 주변에 가연성 물품이 가까이 놓여 있음</p><small>화재 발생의 직접적인 원인이 될 수 있는 위험 상태입니다.</small><p>소화기 앞에 자재가 있어 즉시 접근이 어려움</p><small>화재 발생 시 초기 대응을 불가능하게 만드는 치명적인 결함입니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>위험</span><p>화재</p></div><div class="field"><span>위험원</span><p>CO2 용접 불티 및 주변 가연물</p></div><div class="field"><span>공정</span><p>CO2 용접</p></div><div class="field"><span>중요성</span><p>용접 구역 주변에 가연성 물품이 있고 소화기 접근이 차단되어 있어, 불티 비산 시 대형 화재로 번질 위험이 매우 높음.</p></div><div class="field"><span>위험 수준</span><p>높음</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span><span class="chip chip-accident_case">사고사례</span></div><ul class="evidence-list"><li><strong>현장 관찰 결과</strong><p>용접 구역 주변에 가연성 물품이 가까이 놓여 있음, 소화기 앞에 자재가 있어 즉시 접근이 어려움</p><small>실제 현장의 화재 발생 가능성과 초기 진압 실패 위험을 직접적으로 보여줌.</small></li><li><strong>한국산업안전보건공단 국내 재해사례 - 제조업</strong><p>용접작업을 하던 중 용접 불티가 비산하여... 인화되면서 화재가 발생해 공장이 전소</p><small>용접 불티와 가연물 접촉이 공장 전소 등 치명적 결과로 이어질 수 있음을 증명함.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>넘어짐 / 깔림</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>위험</span><p>넘어짐(전도) 및 충돌</p></div><div class="field"><span>위험원</span><p>통로에 적치된 자재 및 미확보된 보행로</p></div><div class="field"><span>공정</span><p>완성품 적치 및 수작업 운반, 전 공정 이동</p></div><div class="field"><span>중요성</span><p>최근 아차사고가 발생한 이력이 있으며, 중량물을 수작업으로 운반하는 과정에서 걸려 넘어질 경우 근골격계 손상 및 중증 타박상을 입을 수 있습니다.</p></div><div class="field"><span>위험 수준</span><p>상</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>아차사고 이력</strong><p>통로에 놓인 자재 때문에 걸려 넘어질 뻔함</p><small>실제 사고로 이어질 뻔한 명확한 징후입니다.</small></li><li><strong>현장 관찰 결과</strong><p>통로 한쪽에 절단 자재가 적치되어 보행 폭이 좁아져 있음</p><small>넘어짐 사고를 유발하는 근본적인 환경적 요인입니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>위험</span><p>넘어짐 및 깔림</p></div><div class="field"><span>위험원</span><p>통로 내 자재 적치 및 불안정한 적재</p></div><div class="field"><span>공정</span><p>완성품 적치 및 수작업 운반</p></div><div class="field"><span>중요성</span><p>통로가 확보되지 않고 자재가 불안정하게 적치되어 있어, 수작업 운반 중 걸려 넘어지거나 중량물에 깔릴 위험이 큼(최근 아차사고 발생).</p></div><div class="field"><span>위험 수준</span><p>높음</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span><span class="chip chip-law">법령</span></div><ul class="evidence-list"><li><strong>현장 관찰 결과</strong><p>통로에 놓인 자재 때문에 걸려 넘어질 뻔함</p><small>이미 관련된 아차사고가 발생하여 실제 사고로 이어질 임박한 위험임.</small></li><li><strong>국가법령정보센터 - 산업안전보건기준에 관한 규칙 제21조 및 제22조</strong><p>작업장 내 안전한 통로를 설치·유지하고... 통로면으로부터 높이 2미터 이내에는 장애물이 없도록 해야 한다.</p><small>통로 확보는 법적 의무사항이며 작업자 보행 안전의 핵심임.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>끼임 / 베임</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>위험</span><p>베임 및 찔림</p></div><div class="field"><span>위험원</span><p>절단된 금속 자재의 날카로운 모서리</p></div><div class="field"><span>공정</span><p>각파이프 절단 후 수작업 운반</p></div><div class="field"><span>중요성</span><p>최근 아차사고 이력이 있으며, 보호구 착용이 일관되지 않아 작업자의 손이나 신체가 날카로운 모서리에 직접 노출될 위험이 큽니다.</p></div><div class="field"><span>위험 수준</span><p>중</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>아차사고 이력</strong><p>절단 후 자재를 옮기다가 자재 모서리에 손이 긁힘</p><small>자재 취급 중 발생하는 빈번한 위험 요인임을 보여줍니다.</small></li><li><strong>현장 관찰 결과</strong><p>작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음</p><small>보호구 미착용 시 베임 사고의 피해가 커질 수 있습니다.</small></li></ul></div></div><div class="item-block"><div class="field"><span>위험</span><p>끼임 및 절단</p></div><div class="field"><span>위험원</span><p>기계류(절단기, 그라인더)의 노출된 회전부</p></div><div class="field"><span>공정</span><p>각파이프 절단, 그라인딩</p></div><div class="field"><span>중요성</span><p>방호덮개가 부분적으로만 설치되어 있고 LOTO(잠금/표지)가 적용되지 않아, 작업 중이나 청소 시 신체 일부가 말려들어갈 위험이 있습니다.</p></div><div class="field"><span>위험 수준</span><p>상</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>체크리스트 결과</strong><p>moving_parts_exposed: true, guard_installed: 부분적으로만 설치</p><small>기계적 위험으로부터 작업자를 보호하는 필수 장치가 미흡합니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>위험</span><p>끼임 및 베임</p></div><div class="field"><span>위험원</span><p>절단기 및 그라인더의 노출된 가동부</p></div><div class="field"><span>공정</span><p>각파이프 절단, 그라인딩</p></div><div class="field"><span>중요성</span><p>기계의 가동부가 노출되어 있고 방호장치가 부분적으로만 설치되어 있어 작업 중 신체 일부가 말려들거나 베일 위험이 있음.</p></div><div class="field"><span>위험 수준</span><p>중간</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span><span class="chip chip-accident_case">사고사례</span></div><ul class="evidence-list"><li><strong>현장 관찰 결과</strong><p>moving_parts_exposed: true, guard_installed: 부분적으로만 설치</p><small>기계설비의 근본적인 안전장치가 미흡함을 나타냄.</small></li><li><strong>한국산업안전보건공단 국내 재해사례 - 제조업</strong><p>가동부 및 회전체 주변 방호장치 상태를 우선 점검해야 한다.</p><small>금속가공 기계의 가동부 노출이 사망사고로 직결될 수 있음을 보여줌.</small></li></ul></div></div></article></div></article>
     </section>
+    
 
-    <section class="grid">
-      <article class="glass card">
-        <h2>Baseline</h2>
-        <p class="desc">입력 JSON만 기반으로 생성된 결과</p>
-        <div class="buttons">
-          <a class="btn" href="./baseline_report.html" target="_blank" rel="noopener">새 탭으로 보기</a>
-          <a class="btn sub" href="./baseline_result.json" target="_blank" rel="noopener">JSON 보기</a>
-        </div>
-        <iframe src="./baseline_report.html" title="Baseline report"></iframe>
-      </article>
-
-      <article class="glass card">
-        <h2>Context-injected</h2>
-        <p class="desc">입력 + KB 컨텍스트 기반으로 생성된 결과</p>
-        <div class="buttons">
-          <a class="btn" href="./context_report.html" target="_blank" rel="noopener">새 탭으로 보기</a>
-          <a class="btn sub" href="./context_result.json" target="_blank" rel="noopener">JSON 보기</a>
-        </div>
-        <iframe src="./context_report.html" title="Context-injected report"></iframe>
-      </article>
+    <section class="compare-section" id="assessment">
+      <h2>위험성평가 초안</h2>
+      <article class="compare-row"><h3>CO2 용접 작업</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>작업</span><p>CO2 용접 작업</p></div><div class="field"><span>유해위험요인</span><p>용접 불티 비산 및 주변 가연물</p></div><div class="field"><span>가능 사고</span><p>화재 발생 및 화상</p></div><div class="field"><span>현재 통제</span><ul><li>소화기 비치</li><li>용접면 착용</li></ul></div><div class="field"><span>통제 공백</span><ul><li>용접 구역과 가연물 미분리</li><li>소화기 앞 자재 적치로 사용 불가</li></ul></div><div class="field"><span>권장 통제</span><ul><li>용접 구역 반경 내 가연성 물질 제거 또는 불연성 덮개 씌우기</li><li>소화기 주변 1.5m 이내 장애물 제거 및 위치 표지판 부착</li></ul></div><div class="field"><span>위험 수준</span><p>고위험</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>현장 사진 관찰</strong><p>용접 구역 주변에 가연성 물품이 가까이 놓여 있음</p><small>화재 위험성을 직접적으로 나타냅니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>작업</span><p>CO2 용접 작업</p></div><div class="field"><span>유해위험요인</span><p>용접 불티 비산 및 주변 가연물 접촉</p></div><div class="field"><span>가능 사고</span><p>화재 발생 및 확산</p></div><div class="field"><span>현재 통제</span><ul><li>소화기 1대 비치 (접근 불가 상태)</li></ul></div><div class="field"><span>통제 공백</span><ul><li>용접 구역과 가연물 보관 구역 미분리</li><li>소화기 앞 자재 적치로 초기 대응 불가</li><li>불티 비산 방지 조치(방화포 등) 부재</li></ul></div><div class="field"><span>권장 통제</span><ul><li>용접 구역 반경 11m 이내 가연물 제거 또는 이격</li><li>소화기 앞 자재 즉시 이동 및 위치 표지판 부착</li><li>용접방화포 설치로 불티 비산 차단</li></ul></div><div class="field"><span>위험 수준</span><p>상</p></div><div class="evidence"><div class="chips"><span class="chip chip-guideline">가이드</span></div><ul class="evidence-list"><li><strong>한국산업안전보건공단 KOSHA Guide</strong><p>용접 및 용단 작업에서 발생하는 불티, 열, 가연물 접촉 등으로 인한 화재를 예방하기 위한 작업 전·중·후 관리사항</p><small>용접 작업 시 화재 예방을 위한 구체적인 통제 방안을 제시함.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>완성품 적치 및 수작업 운반</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>작업</span><p>완성품 및 자재 수작업 운반</p></div><div class="field"><span>유해위험요인</span><p>통로의 적치물 및 자재의 날카로운 모서리</p></div><div class="field"><span>가능 사고</span><p>걸려 넘어짐(전도), 모서리에 베임/긁힘</p></div><div class="field"><span>현재 통제</span><ul><li>안전화 및 장갑 지급 (착용 불량)</li></ul></div><div class="field"><span>통제 공백</span><ul><li>통로 확보 안 됨</li><li>보호구 착용 관리 감독 부재</li><li>단독 작업 시 사고 발생 시 대처 지연</li></ul></div><div class="field"><span>권장 통제</span><ul><li>통로 내 적치물 즉시 이동 및 통로 구획선 테이핑</li><li>작업 전 베임 방지용 장갑 착용 의무화 및 확인</li><li>중량물 운반 시 핸드카 적극 활용</li></ul></div><div class="field"><span>위험 수준</span><p>고위험</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>아차사고 이력</strong><p>자재 모서리에 손이 긁힘, 통로 자재에 걸려 넘어질 뻔함</p><small>운반 작업 중 발생하는 복합적인 위험을 보여줍니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>작업</span><p>완성품 적치 및 수작업 운반</p></div><div class="field"><span>유해위험요인</span><p>통로 내 적치된 자재 및 불안정한 중량물</p></div><div class="field"><span>가능 사고</span><p>걸려 넘어짐(전도), 중량물 낙하에 의한 깔림</p></div><div class="field"><span>현재 통제</span><ul><li>안전화 착용 (일관성 없음)</li></ul></div><div class="field"><span>통제 공백</span><ul><li>통로와 적치 구역 미구분</li><li>통로 내 장애물 방치</li><li>불안정한 자재 적치 상태</li></ul></div><div class="field"><span>권장 통제</span><ul><li>바닥 테이핑을 통한 통로 및 적치 구역 명확히 구획</li><li>통로 내 자재 즉시 지정된 적치 구역으로 이동</li><li>중량물 적치 시 하중을 고려한 안정적 쌓기 방법 교육</li></ul></div><div class="field"><span>위험 수준</span><p>상</p></div><div class="evidence"><div class="chips"><span class="chip chip-law">법령</span></div><ul class="evidence-list"><li><strong>국가법령정보센터 - 산업안전보건기준에 관한 규칙 제21조 및 제22조</strong><p>작업장 내 안전한 통로를 설치·유지하고 주요 부분에 통로표시를 해야 한다.</p><small>통로 확보 및 표시가 법적 요구사항이자 전도 사고 예방의 핵심임.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>각파이프 절단 및 그라인딩</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>작업</span><p>그라인딩 작업</p></div><div class="field"><span>유해위험요인</span><p>고속 회전체 노출, 금속 분진, 고소음</p></div><div class="field"><span>가능 사고</span><p>신체 끼임/절단, 소음성 난청, 호흡기 질환</p></div><div class="field"><span>현재 통제</span><ul><li>보안경 착용</li><li>방호덮개 부분 설치</li></ul></div><div class="field"><span>통제 공백</span><ul><li>방호덮개 불완전</li><li>청력보호구 미지급</li><li>분진 청소 미흡 및 전선 엉킴</li></ul></div><div class="field"><span>권장 통제</span><ul><li>그라인더 규격에 맞는 방호덮개 완전 장착</li><li>귀마개 즉시 구매 및 지급, 착용 교육</li><li>작업대 주변 분진 수시 청소 및 전선 정리</li></ul></div><div class="field"><span>위험 수준</span><p>중위험</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>현장 사진 관찰</strong><p>그라인더 작업대 주변에 금속 분진과 전선이 정리되지 않음</p><small>작업 환경 불량으로 인한 2차 사고(감전, 화재, 호흡기 질환) 위험을 나타냅니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>작업</span><p>각파이프 절단 및 그라인딩</p></div><div class="field"><span>유해위험요인</span><p>기계 회전부 노출 및 금속 분진/비산물 발생</p></div><div class="field"><span>가능 사고</span><p>신체 끼임, 비산물에 의한 눈/피부 손상, 호흡기 질환</p></div><div class="field"><span>현재 통제</span><ul><li>부분적 방호장치 설치</li><li>보안경, 장갑 지급 (일관성 없음)</li></ul></div><div class="field"><span>통제 공백</span><ul><li>가동부 덮개 불완전</li><li>국소배기장치 부재로 분진 축적</li><li>보호구 착용 관리 미흡</li></ul></div><div class="field"><span>권장 통제</span><ul><li>절단기 및 그라인더 덮개 완전 설치 및 고정 상태 확인</li><li>작업 전 TBM을 통해 보안경 및 방진마스크 착용 의무화 점검</li><li>작업대 주변 분진 및 전선 주기적 정리정돈(5S)</li></ul></div><div class="field"><span>위험 수준</span><p>중</p></div><div class="evidence"><div class="chips"><span class="chip chip-guideline">가이드</span></div><ul class="evidence-list"><li><strong>한국산업안전보건공단 KOSHA Guide</strong><p>비산물, 파손, 접촉, 자세 불안정 등으로 인한 재해를 예방하기 위한 안전작업 지침</p><small>그라인더 작업 시 방호장치와 보호구 착용의 중요성을 강조함.</small></li></ul></div></div></article></div></article>
     </section>
+    
 
+    <section class="compare-section" id="actions">
+      <h2>조치</h2>
+      <article class="compare-row"><h3>용접 화재 예방</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>구분</span><p>즉시</p></div><div class="field"><span>조치</span><p>용접 구역 주변 가연성 물품 타 구역으로 이동</p></div><div class="field"><span>이유</span><p>용접 불티로 인한 화재 발생 원인을 원천 차단해야 합니다.</p></div><div class="field"><span>관련 위험</span><p>화재 및 폭발</p></div><div class="field"><span>담당</span><p>용접 작업자</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>현장 사진 관찰</strong><p>용접 구역 주변에 가연성 물품이 가까이 놓여 있음</p><small>가장 시급하게 조치해야 할 화재 발화 요인입니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>구분</span><p>즉시</p></div><div class="field"><span>조치</span><p>용접 구역 주변 가연성 물품 이동</p></div><div class="field"><span>이유</span><p>용접 불티가 가연물에 튀어 화재가 발생하는 것을 방지하기 위함.</p></div><div class="field"><span>관련 위험</span><p>화재</p></div><div class="field"><span>담당</span><p>용접 작업자</p></div><div class="evidence"><div class="chips"><span class="chip chip-accident_case">사고사례</span></div><ul class="evidence-list"><li><strong>한국산업안전보건공단 국내 재해사례 - 제조업</strong><p>용접 작업 전 주변 가연물과 인화 위험 요소를 반드시 확인해야 한다.</p><small>가연물 이격은 용접 화재 예방의 가장 기본적이고 필수적인 조치임.</small></li></ul></div></div><div class="item-block"><div class="field"><span>구분</span><p>단기</p></div><div class="field"><span>조치</span><p>용접방화포 구비 및 설치</p></div><div class="field"><span>이유</span><p>공간이 협소하여 가연물 이격이 충분치 않을 경우 불티 비산을 물리적으로 차단하기 위함.</p></div><div class="field"><span>관련 위험</span><p>화재</p></div><div class="field"><span>시점</span><p>2주일 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-guideline">가이드</span></div><ul class="evidence-list"><li><strong>한국산업안전보건공단 KOSHA Guide</strong><p>용접 작업 시 불티와 복사열의 비산을 차단하기 위한 용접방화포 등의 성능과 설치 기준</p><small>협소한 작업장에서 화재 위험을 통제하는 현실적인 대안임.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>통로 / 적치 정리</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>구분</span><p>즉시</p></div><div class="field"><span>조치</span><p>통로 확보를 위한 바닥 자재 정리</p></div><div class="field"><span>이유</span><p>보행 중 걸림/넘어짐 사고를 예방하고 안전한 이동로를 확보하기 위함입니다.</p></div><div class="field"><span>관련 위험</span><p>넘어짐(전도)</p></div><div class="field"><span>담당</span><p>전 작업자</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>아차사고 및 관찰</strong><p>통로에 놓인 자재 때문에 걸려 넘어질 뻔함</p><small>이미 사고 징후가 나타난 위험 요소입니다.</small></li></ul></div></div><div class="item-block"><div class="field"><span>구분</span><p>단기</p></div><div class="field"><span>조치</span><p>공장 바닥 구획선(통로, 자재 적치 구역, 작업 구역) 테이프 부착</p></div><div class="field"><span>이유</span><p>구역을 시각적으로 분리하여 통로에 자재가 무분별하게 적치되는 것을 방지합니다.</p></div><div class="field"><span>관련 위험</span><p>넘어짐(전도) 및 충돌</p></div><div class="field"><span>시점</span><p>2주일 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>레이아웃 현황</strong><p>walkway_secured: false, floor_marking: false</p><small>공간 관리 부재가 넘어짐 사고의 원인이 되고 있습니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>구분</span><p>즉시</p></div><div class="field"><span>조치</span><p>통로 내 방치된 절단 자재 정리 및 보행로 확보</p></div><div class="field"><span>이유</span><p>작업자가 이동 중 걸려 넘어지거나 자재 모서리에 긁히는 사고를 예방하기 위함.</p></div><div class="field"><span>관련 위험</span><p>넘어짐 및 부딪힘</p></div><div class="field"><span>담당</span><p>전체 작업자</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>현장 관찰 결과</strong><p>통로에 놓인 자재 때문에 걸려 넘어질 뻔함</p><small>아차사고가 이미 발생한 구역이므로 즉각적인 위험 제거가 필요함.</small></li></ul></div></div><div class="item-block"><div class="field"><span>구분</span><p>단기</p></div><div class="field"><span>조치</span><p>바닥 테이핑을 통한 통로 및 작업/적치 구역 명확화</p></div><div class="field"><span>이유</span><p>구역 미분리로 인한 동선 겹침 및 무분별한 자재 적치를 방지하기 위함.</p></div><div class="field"><span>관련 위험</span><p>넘어짐, 부딪힘, 깔림</p></div><div class="field"><span>시점</span><p>1주일 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-law">법령</span></div><ul class="evidence-list"><li><strong>국가법령정보센터 - 산업안전보건기준에 관한 규칙 제21조 및 제22조</strong><p>주요 부분에 통로표시를 해야 한다.</p><small>법적 요구사항을 충족하고 시각적인 안전 관리를 가능하게 함.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>보호구 / TBM</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>구분</span><p>즉시</p></div><div class="field"><span>조치</span><p>작업 전 필수 보호구(안전화, 장갑, 보안경, 용접면) 착용 상태 상호 확인</p></div><div class="field"><span>이유</span><p>일관성 없는 보호구 착용 습관을 개선하여 기본적인 신체 보호를 달성해야 합니다.</p></div><div class="field"><span>관련 위험</span><p>베임, 찔림, 화상, 비산물 맞음</p></div><div class="field"><span>담당</span><p>사업주 (작업 지시 전 확인)</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>현장 사진 관찰</strong><p>작업자 보호구 착용 상태가 작업마다 달라 일관성이 없음</p><small>개인 보호구는 최후의 방어선이므로 철저한 관리가 필요합니다.</small></li></ul></div></div><div class="item-block"><div class="field"><span>구분</span><p>중기</p></div><div class="field"><span>조치</span><p>정기적인 TBM(작업 전 안전점검회의) 실시 및 위험성평가 문서화</p></div><div class="field"><span>이유</span><p>안전 문화를 정착시키고, 사업장 내 유해위험요인을 지속적으로 발굴 및 개선하기 위함입니다.</p></div><div class="field"><span>관련 위험</span><p>안전관리 체계 부재로 인한 전반적 위험</p></div><div class="field"><span>시점</span><p>3개월 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>문서 현황</strong><p>risk_assessment_document_available: false, tbm_record_available: false</p><small>최소한의 안전관리 시스템이 구축되어 있지 않음을 보여줍니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>구분</span><p>단기</p></div><div class="field"><span>조치</span><p>작업 전 안전점검회의(TBM) 도입 및 보호구 착용 점검</p></div><div class="field"><span>이유</span><p>작업자들의 보호구 착용 일관성을 높이고, 매일 작업 전 위험요인을 공유하기 위함.</p></div><div class="field"><span>관련 위험</span><p>전체 위험요인</p></div><div class="field"><span>시점</span><p>1주일 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-guideline">가이드</span></div><ul class="evidence-list"><li><strong>고용노동부·안전보건공단 공식 배포 가이드</strong><p>작업 직전 관리감독자와 작업자가 오늘의 작업 내용, 위험요인, 안전한 작업방법을 공유</p><small>소규모 사업장에서 서류 작업보다 실질적인 안전 확보에 효과적인 방법임.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>기계 방호 / LOTO</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>구분</span><p>단기</p></div><div class="field"><span>조치</span><p>기계류(절단기, 그라인더) 방호덮개 보완 및 완전 설치</p></div><div class="field"><span>이유</span><p>회전체 노출로 인한 끼임 및 절단 사고를 물리적으로 예방해야 합니다.</p></div><div class="field"><span>관련 위험</span><p>끼임 및 절단</p></div><div class="field"><span>시점</span><p>1주일 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>체크리스트</strong><p>guard_installed: 부분적으로만 설치</p><small>기계 안전의 가장 기본이 되는 방호 조치 미흡 상태입니다.</small></li></ul></div></div><div class="item-block"><div class="field"><span>구분</span><p>중기</p></div><div class="field"><span>조치</span><p>기계류 정비/청소 시 LOTO(잠금장치 및 표지판) 절차 도입</p></div><div class="field"><span>이유</span><p>정비 중 타인의 오조작으로 인한 기계 기동을 막아 중대재해를 예방합니다.</p></div><div class="field"><span>관련 위험</span><p>끼임 및 절단</p></div><div class="field"><span>시점</span><p>2개월 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>체크리스트</strong><p>lockout_tagout_applied: false</p><small>기계 정비 시 필수적인 안전 절차가 누락되어 있습니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>구분</span><p>중기</p></div><div class="field"><span>조치</span><p>기계설비 방호덮개 전면 보완 및 정비 시 LOTO 절차 수립</p></div><div class="field"><span>이유</span><p>부분적으로만 설치된 방호장치를 완비하고, 청소/정비 시 오작동으로 인한 끼임 사고를 근본적으로 차단하기 위함.</p></div><div class="field"><span>관련 위험</span><p>끼임 및 베임</p></div><div class="field"><span>시점</span><p>1~2개월 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-guideline">가이드</span></div><ul class="evidence-list"><li><strong>한국산업안전보건공단 KOSHA Guide</strong><p>기계·설비의 위험점으로부터 작업자를 보호하기 위한 방호구조의 설계 및 설치 원칙</p><small>기계적 위험을 근원적으로 차단하기 위한 기술적 기준을 제공함.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>분진 / 국소배기</h3><div class="answer-grid"><article class="answer-card "><header>Baseline</header><div class="item-block"><div class="field"><span>구분</span><p>중기</p></div><div class="field"><span>조치</span><p>이동식 국소배기장치(집진기 등) 도입 검토 및 설치</p></div><div class="field"><span>이유</span><p>자연환기만으로는 용접 흄과 금속 분진을 충분히 배출할 수 없어 작업자 건강 보호를 위해 필요합니다.</p></div><div class="field"><span>관련 위험</span><p>호흡기 질환</p></div><div class="field"><span>시점</span><p>1~3개월 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-input_observation">현장 관찰</span></div><ul class="evidence-list"><li><strong>환기 현황</strong><p>local_exhaust_ventilation: false, dust_or_fume_generation: true</p><small>근본적인 작업 환경 개선을 위한 공학적 대책이 필요합니다.</small></li></ul></div></div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>구분</span><p>중기</p></div><div class="field"><span>조치</span><p>국소배기장치 설치 검토 및 추진</p></div><div class="field"><span>이유</span><p>용접 흄 및 금속 분진이 실내에 체류하는 것을 방지하여 작업자의 호흡기 건강을 보호하기 위함.</p></div><div class="field"><span>관련 위험</span><p>직업병(호흡기 질환)</p></div><div class="field"><span>시점</span><p>3개월 이내</p></div><div class="evidence"><div class="chips"><span class="chip chip-law">법령</span></div><ul class="evidence-list"><li><strong>국가법령정보센터 - 산업안전보건기준에 관한 규칙 제72조 및 제422조</strong><p>실내작업장에서 관리대상 유해물질을 취급하는 경우에는 그 가스·증기·분진의 발산원을 밀폐하는 설비 또는 국소배기장치를 설치해야 한다.</p><small>자연환기에만 의존하는 현재 상태를 개선하기 위한 법적/환경적 필수 조치임.</small></li></ul></div></div></article></div></article><article class="compare-row"><h3>문서화 / 위험성평가</h3><div class="answer-grid"><article class="answer-card  empty"><header>Baseline</header><div class="empty-state">해당 항목 없음</div></article><article class="answer-card has-db"><header>RAG + DB</header><div class="item-block"><div class="field"><span>구분</span><p>중기</p></div><div class="field"><span>조치</span><p>위험성평가 정기 실시 및 문서화</p></div><div class="field"><span>이유</span><p>사업장의 유해위험요인을 체계적으로 파악하고 개선 이력을 법적 기준에 맞게 보존하기 위함.</p></div><div class="field"><span>관련 위험</span><p>안전보건관리체계 부재</p></div><div class="field"><span>시점</span><p>1개월 이내 (이후 연 1회 이상)</p></div><div class="evidence"><div class="chips"><span class="chip chip-law">법령</span></div><ul class="evidence-list"><li><strong>국가법령정보센터 - 산업안전보건법 제36조</strong><p>유해·위험요인을 찾아 위험성을 평가하고, 그 결과에 따라 필요한 조치를 해야 한다.</p><small>사업주의 핵심 법적 의무이자 안전관리의 기본 틀임.</small></li></ul></div></div></article></div></article>
+    </section>
+    
+
+    <div class="links">
+      <a href="./baseline_report.html" target="_blank" rel="noopener">Baseline 원문</a>
+      <a class="primary" href="./context_report.html" target="_blank" rel="noopener">RAG + DB 원문</a>
+      <a href="./baseline_result.json" target="_blank" rel="noopener">Baseline JSON</a>
+      <a href="./context_result.json" target="_blank" rel="noopener">RAG + DB JSON</a>
+    </div>
   </main>
 </body>
 </html>
